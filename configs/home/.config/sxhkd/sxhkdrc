@@ -1,4 +1,4 @@
-#!/bin/fish
+#!/bin/bash
 #                 _   _                 _     _
 #   ___  ___ ___ | |_| |_ ______ _  ___| |__ / |
 #  / __|/ __/ _ \| __| __|_  / _` |/ __| '_ \| |
@@ -16,7 +16,7 @@
 
 # terminal emulator
 super + Return
-	kitty
+	terminator  # kitty
 
 # program launcher
 super + @space
@@ -47,22 +47,35 @@ super + alt + {_,shift + }t
 super + shift + x
 	betterlockscreen --lock
 
-# Brave
+# Browser
 super + b
-	brave-browser-nightly
+	firefox
+	#microsoft-edge-stable
 
 # PyCharm
 super + p
-	pycharm
-
+	pycharm-professional
 
 # WebStorm
 super + w
 	webstorm
 
+# Obsidian
+super + o
+	obsidian
+
+# KeepassXC
+super + k
+	keepassxc
+
 # Thunar
 super + t
 	thunar
+
+
+# 1password
+super + shift + 1
+	1password
 
 ##==========================================##
 #                         *** Bspwm related hotkeys ***                           #
@@ -142,8 +155,15 @@ super + ctrl + {m,x,y,z}
 super + {_,shift + }{j,k,l,semicolon}
 	bspc node -{f,s} {west,south,north,east}
 
-super + {_,shift + }{Left,Down,Up,Right}
-	bspc node -{f,s} {west,south,north,east}
+super + {Left,Down,Up,Right}
+	bspc node -f {west,south,north,east}
+
+super + shift + {Left,Down,Up,Right}
+        dir={west,south,north,east}; \
+	bspc node -s "$dir" --follow || bspc node -m "$dir" --follow;
+
+super + shift + alt + {Left,Down,Up,Right
+	bspc node -m "{west,south,north,east}" --follow;
 
 # also select the node in the given direction
 super + ctrl + alt {j,k,l,semicolon}
@@ -252,13 +272,13 @@ super + u
 # Add focused window to a tabbed instance in given direction
 
 super + z; {Left,Down,Up,Right}
-	bash ~/.config/sxhkd/tabc.sh (bspc query -N -n {west,south,north,east}) add (bspc query -N -n focused)
+	bash tabc.sh (bspc query -N -n {west,south,north,east}) add (bspc query -N -n focused)
 
 # Remove one tab from tabbed
 super + z; r
-    	tabbed=(bspc query -N -n focused) \
-	child=(bash ~/.config/sxhkd/tabc.sh $tabbed list | head -n1) \
-	bash ~/.config/sxhkd/tabc.sh $tabbed remove $child
+    	set tabbed (bspc query -N -n focused) \
+	set child (bash ~/.config/sxhkd/tabc.sh $tabbed list | head -n1) \
+	bash tabc.sh $tabbed remove $child
 
 ##==========================================##
 #                      *** Multimedia key binding settings ***                    #

@@ -14,10 +14,11 @@ set term "kitty"
 fish_add_path ~/.local/bin
 
 set -x EDITOR /usr/bin/nvim
-set -x BROWSER /usr/bin/brave-browser-nightly
+set -x BROWSER /usr/bin/firefox
 set -x TERMINAL /usr/bin/kitty
 set -x QT_STYLE_OVERRIDE gtk2
 set -x QT_QPA_PLATFORMTHEM gtk2
+set -x SXHKD_SHELL /bin/bash
 
 # No greeting when starting an interactive shell.
 function fish_greeting
@@ -53,6 +54,7 @@ abbr -a 'lr' 'ls -lR'        # recursive ls
 abbr -a 'g'   'git'
 abbr -a 'gs'  'git status'
 abbr -a 'gp'  'git push'
+abbr -a 'gpf' 'git push --force'
 abbr -a 'ga'  'git add'
 abbr -a 'gl'  'git log'
 abbr -a 'gd'  'git diff'
@@ -62,12 +64,17 @@ abbr -a 'gm'  'git merge'
 abbr -a 'gc'  'git commit -m'
 abbr -a 'gca' 'git commit --amend -m'
 abbr -a 'gcl' 'git clone'
+abbr -a 'gclr' 'git clone --recursive'
 abbr -a 'gch' 'git checkout'
 abbr -a 'gpu' 'git pull'
 abbr -a 'gco' 'git config'
-abbr -a 'gr'  'git remote'
-abbr -a 'gra' 'git remote add origin'
+abbr -a 'gri' 'git rebase -i'
+abbr -a 'grc' 'git rebase --continue'
 abbr -a 'gpuuh' 'git pull origin master --allow-unrelated-histories'
+
+# Misc
+abbr -a 'pre' 'pre-commit run --all'
+abbr -a 'tailnode' 'sudo tailscale status --peers --json | jq ".ExitNodeStatus"'
 
 # Editor
 abbr -a 'v' 'nvim'
@@ -80,3 +87,8 @@ abbr -a 'ms'  'mpc status'
 
 abbr -a 't'   'true'
 abbr -a 'f'   'false'
+
+# General configurations
+set -x OP_BIOMETRIC_UNLOCK_ENABLED true
+set -x CI_REGISTRY localhost:5000
+set -x CI_REGISTRY_IMAGE localhost:5000

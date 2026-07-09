@@ -1,4 +1,4 @@
-# mako — replaces dunst. Catppuccin Mocha.
+# mako — Catppuccin Mocha (dark). darkman copies this to ./config on night.
 font=FiraCode Nerd Font 10
 width=380
 height=120

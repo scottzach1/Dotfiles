@@ -13,6 +13,9 @@ cp "$cfg/mako/config-latte" "$cfg/mako/config" 2>/dev/null && makoctl reload 2>/
 # fuzzel (launched on demand — no reload needed)
 cp "$cfg/fuzzel/fuzzel-latte.ini" "$cfg/fuzzel/fuzzel.ini" 2>/dev/null
 
+# hyprlock (read when it locks)
+cp "$cfg/hypr/hyprlock-latte.conf" "$cfg/hypr/hyprlock-theme.conf" 2>/dev/null
+
 # kitty, if it has the theme files (live reload of every running instance)
 cp "$cfg/kitty/theme-latte.conf" "$cfg/kitty/current-theme.conf" 2>/dev/null && pkill -SIGUSR1 -x kitty
 

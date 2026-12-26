@@ -69,7 +69,7 @@
     "custom/updates": {
         "exec": "~/.config/waybar/scripts/updates-arch-aur.sh",
         "interval": 600,
-        "on-click": "kitty -e paru -Syu"
+        "on-click": "ghostty -e paru -Syu"
     },
 
     "custom/mullvad": {
@@ -103,14 +103,14 @@
     "memory": {
         "interval": 2,
         "format": "󰍛 {used:0.1f}/{total:0.1f}G",
-        "on-click": "kitty -e htop"
+        "on-click": "ghostty -e htop"
     },
 
     "custom/cpucores": {
         "exec": "~/.config/waybar/scripts/cpu-cores.sh",
         "interval": 2,
         "tooltip": false,
-        "on-click": "kitty -e htop"
+        "on-click": "ghostty -e htop"
     },
 
     "cpu": {
@@ -118,7 +118,7 @@
         "format": " {usage}%",
         "states": { "warning": 70, "critical": 90 },
         "tooltip-format": "CPU {usage}%   ·   load {load}",
-        "on-click": "kitty -e htop"
+        "on-click": "ghostty -e htop"
     },
 
     "temperature": {

@@ -103,6 +103,10 @@ appearance portal so Firefox/Chrome/GTK4 follow. GTK theme is **Colloid**
 (Catppuccin tweak), built by `setup_gtk_theme`. ghostty uses its native
 `theme = light:…,dark:…`. Manual test: `darkman set light` / `darkman set dark`.
 
+The wallpaper step rewrites `~/.config/hypr/hyprpaper.conf` and restarts hyprpaper,
+so it also works outside Hyprland. Hyprland starts darkman itself (`exec-once`); in
+any other session run `systemctl --user enable --now darkman` once.
+
 > Chrome: set **Appearance → Device** so it follows the portal. Keep **Theme:
 > GTK** (not "Use QT").
 

@@ -6,5 +6,8 @@ wlr-randr --json | jq -r '.[] | .name as $name
 	| "\($name) \(.width)x\(.height)@\(.refresh)Hz"' |
 	while read -r name mode; do
 		echo "monitor: $name $mode"
-		wlr-randr --output "$name" --mode "$mode"
+		# River does not tell a lock screen about its new size. It makes a new one for a screen
+		# that comes back, and the session stays locked in between.
+		pidof -q hyprlock && wlr-randr --output "$name" --off
+		wlr-randr --output "$name" --on --mode "$mode"
 	done

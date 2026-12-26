@@ -1,8 +1,12 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["fonttools"]
+# ///
 """Builds the "LLM Usage" font used by llm-usage.py (polybar can only draw glyphs).
-Only needed to change icons or bars. Requires fonttools:
+Only needed to change icons or bars. Requires uv, which fetches fonttools:
 
-  uv run --with fonttools llm-usage-font.py && fc-cache -f
+  ./llm-usage-font.py && fc-cache -f
 
 U+100000  Claude logo       U+100100+n  filled part of a bar, n/STEPS full
 U+100001  Antigravity logo  U+100200+n  the matching empty part

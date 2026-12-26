@@ -1,5 +1,5 @@
 #!/bin/sh
-# Per-core CPU load sparkline for waybar — recreates polybar's ramp-coreload.
+# Per-core CPU load sparkline for waybar.
 # Emits one block glyph per logical core, scaled by that core's utilisation
 # since the previous call. The previous /proc/stat snapshot is cached so we
 # never block-sleep; waybar's `interval` provides the sampling window.

@@ -1,5 +1,4 @@
 // The usual bar, with the desktops of zbspwm instead of those of Hyprland.
-// The icons are those of the old polybar config.
 {
     "include": ["~/.config/waybar/config.jsonc"],
     "modules-left": ["group/desktops", "custom/layout"],

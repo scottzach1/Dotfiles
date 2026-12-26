@@ -178,26 +178,6 @@ setup_nvim() {
   fi
 }
 
-setup_fish() {
-  if ! command -v fish >/dev/null 2>&1; then
-    log "INFO" "Fish shell is not installed (skipping setup)"
-  else
-    log "INFO" "Setting up fish plugins"
-    if ! fish -c "omf --version" >/dev/null 2>&1; then
-      log "INFO" "- Install oh-my-fish/oh-my-fish"
-      curl https://raw.githubusercontent.com/oh-my-fish/oh-my-fish/master/bin/install > omf-install
-      fish omf-install --path="$HOME/.local/share/omf" --config="$HOME/.config/omf/config.omf" --noninteractive --yes
-    else
-      log "INFO" "- oh-my-fish already installed (skipping)"
-    fi
-    log "INFO" "- Installing scottzach1/dracula-theme-omf"
-    if ! fish -c "omf theme" | grep dracula-theme-omf >/dev/null 2>&1; then
-      fish -c "omf install https://github.com/scottzach1/dracula-theme-omf.git"
-    fi
-    fish -c "omf theme dracula-theme-omf"
-  fi
-}
-
 enable_services() {
   log "INFO" "Enabling services via systemctl"
   services=("lightdm" "NetworkManager" "bluetooth" "polkit" "earlyoom" "fstrim.timer")
@@ -230,7 +210,6 @@ main() {
 	install_packages_paru
 	install_python
 	setup_nvim
-	setup_fish
 	setup_misc
 	enable_services
 	apply_luks_perf

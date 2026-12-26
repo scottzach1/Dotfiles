@@ -114,16 +114,6 @@ copy_configs() {
 		done
 }
 
-copy_scripts() {
-  log "INFO" "Copy scripts to ~/.local/bin"
-  mkdir -p "$HOME/.local/bin"
-  find scripts -type f -printf '%P\0' |
-    while IFS= read -r -d '' item; do
-      cp "scripts/$item" "$HOME/.local/bin/$item"
-    done
-
-}
-
 install_paru_git() {
   if command -v paru >/dev/null 2>&1; then
     log "INFO" "Paru is already installed (skipping install)"
@@ -180,12 +170,16 @@ setup_nvim() {
 
 enable_services() {
   log "INFO" "Enabling services via systemctl"
-  services=("lightdm" "NetworkManager" "bluetooth" "polkit" "earlyoom" "fstrim.timer")
+  services=("NetworkManager" "bluetooth" "polkit" "earlyoom" "fstrim.timer")
 
   for svc in "${services[@]}"; do
     log "INFO" "- enabling $svc"
     sudo systemctl enable --now "$svc"
   done
+
+  # The login screen takes over tty1, where this script may be running, so it waits for the reboot.
+  log "INFO" "- enabling greetd"
+  sudo systemctl enable greetd
 }
 
 apply_luks_perf() {
@@ -193,24 +187,15 @@ apply_luks_perf() {
   sudo cryptsetup refresh --perf-no_read_workqueue --perf-no_write_workqueue --allow-discards --persistent luks
 }
 
-setup_misc() {
-  # Setup wallpaper
-  log "INFO" "Setting up miscellaneous things"
-  log "INFO" "- set falseWallpaper.png lockscreen"
-  betterlockscreen --update /usr/share/backgrounds/falseWallpaper.png
-}
-
 # Main installation process
 main() {
 	sanity_checks
 	copy_configs
-	copy_scripts
 	install_paru_git
 	install_packages_pacman
 	install_packages_paru
 	install_python
 	setup_nvim
-	setup_misc
 	enable_services
 	apply_luks_perf
 

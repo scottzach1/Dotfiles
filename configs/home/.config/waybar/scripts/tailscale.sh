@@ -1,19 +1,7 @@
 #!/bin/sh
-# Tailscale for waybar.
-#   tailscale.sh         print the status as JSON; class drives colour in style.css
-#   tailscale.sh toggle  connect or disconnect (needs `tailscale set --operator=$USER` once)
+# Tailscale status for waybar; class drives colour in style.css.
 # 󱗼 (nf-md-dots_grid) looks like the Tailscale logo.
 command -v tailscale >/dev/null || exit 0 # no output hides the module
-
-if [ "$1" = toggle ]; then
-    case $(tailscale status --json 2>/dev/null | jq -r .BackendState) in
-        Running | Starting) error=$(tailscale down 2>&1) ;;
-        Stopped) error=$(timeout 15 tailscale up 2>&1) ;;
-        *) exec trayscale ;; # signed out: sign in there
-    esac || notify-send "Tailscale" "$error"
-    pkill -RTMIN+8 -x waybar # show the new state now
-    exit
-fi
 
 status=$(tailscale status --json 2>/dev/null)
 [ -n "$status" ] || status='{"BackendState":"NoState"}'

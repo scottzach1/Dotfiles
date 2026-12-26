@@ -83,7 +83,7 @@ coordinates in `~/.config/darkman/config.yaml`. `darkman toggle` switches by han
   hyprlock, GTK and the wallpaper. Ghostty and Chrome follow the system setting themselves
 - `awww` draws the wallpaper. Change the picture on the last line of each script
 
-## Screenshot laptop w/ bspwm + polybar
+## Screenshot laptop w/ bspwm
 
 <p align="center">
 <img src="https://raw.githubusercontent.com/scottzach1/dotfiles/master/screenshots/laptop-bspwm.png">
@@ -95,7 +95,7 @@ coordinates in `~/.config/darkman/config.yaml`. `darkman toggle` switches by han
 <img src="https://raw.githubusercontent.com/scottzach1/dotfiles/master/screenshots/laptop-i3wm.png">
 </p>
 
-## Screenshot desktop w/ bspwm + polybar
+## Screenshot desktop w/ bspwm
 
 <p align="center">
 <img src="https://raw.githubusercontent.com/scottzach1/dotfiles/master/screenshots/desktop-bspwm.png">

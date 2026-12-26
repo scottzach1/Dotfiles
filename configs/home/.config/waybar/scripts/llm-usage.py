@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-"""Polybar and Waybar module: LLM subscription usage (percent USED, 5-hour and weekly).
+"""Waybar module: LLM subscription usage (percent USED, 5-hour and weekly).
 
-  llm-usage.py claude|antigravity|openai            run forever, one line per refresh
-  llm-usage.py claude|antigravity|openai --details  show details in a rofi popup
-  llm-usage.py claude|antigravity|openai --waybar   run forever, printing JSON for Waybar
+  llm-usage.py claude|antigravity|openai    run forever, printing JSON for Waybar
 
-A provider whose CLI is missing or signed out prints an empty line, which hides
+A provider whose CLI is missing or signed out prints empty text, which hides
 its module. It reappears by itself after signing in.
 
 Send SIGUSR1 to the running process to refresh immediately.
@@ -28,6 +26,7 @@ MIN_GAP = 30  # ignore clicks sooner than this after the last refresh
 STALE = 900  # grey out the numbers once they are this old
 WARN, CRIT = 70, 90  # percent used
 
+# Used only when Waybar's palette cannot be read, see use_palette
 GREEN, YELLOW, RED, DIM = "#50fa7b", "#f1fa8c", "#ff5555", "#88868a"
 TRACK, LABEL = "#6272a4", "#a9adc4"  # empty part of a bar, small labels
 TEXT = "#f8f8f2"
@@ -36,8 +35,7 @@ ICONS = {"claude": ("\U00100000", "#d97757"), "antigravity": ("\U00100001", "#8b
          "openai": ("\U00100002", "#f8f8f2")}
 NAMES = {"claude": "Claude", "antigravity": "Antigravity", "openai": "OpenAI Codex"}
 HOME = Path.home()
-WAYBAR = False  # set by --waybar
-WAYBAR_COLORS = HOME / ".config/waybar/colors.css"
+PALETTE = HOME / ".config/waybar/colors.css"
 CACHE = Path(os.environ.get("XDG_CACHE_HOME") or HOME / ".cache") / "llm-usage"
 
 
@@ -46,7 +44,7 @@ class NotSetUp(Exception):
 
 
 def find_cli(name):
-    # polybar may run with a shorter PATH than the login shell
+    # Waybar may run with a shorter PATH than the login shell
     path = os.environ.get("PATH", os.defpath) + f":{HOME}/.local/bin:{HOME}/.bun/bin"
     exe = shutil.which(name, path=path)
     if not exe:
@@ -263,13 +261,12 @@ def used(lim):
 
 # --- output
 
-def use_waybar():
-    """Switch to Pango markup and to Waybar's palette. Waybar restarts its
-    scripts when it reloads, so a day/night switch is picked up as well."""
-    global WAYBAR, GREEN, YELLOW, RED, DIM, TRACK, LABEL, TEXT
-    WAYBAR = True
+def use_palette():
+    """Use Waybar's colours. Waybar restarts its scripts when it reloads, so a
+    day/night switch is picked up as well."""
+    global GREEN, YELLOW, RED, DIM, TRACK, LABEL, TEXT
     try:
-        css = WAYBAR_COLORS.read_text()
+        css = PALETTE.read_text()
     except OSError:
         return
     c = dict(re.findall(r"@define-color\s+(\w+)\s+(#\w+)", css))
@@ -285,15 +282,9 @@ def span(text, color, extra=""):
     return f"<span foreground='{color}' {extra}>{text}</span>"
 
 
-def tag(text, color):
-    return span(text, color) if WAYBAR else f"%{{F{color}}}{text}%{{F-}}"
-
-
-def glyphs(tagged):
-    """Draw with the "LLM Usage" font (font-1 in polybar)."""
-    if WAYBAR:
-        return f"<span font_family='LLM Usage'>{tagged}</span>"
-    return "%{T2}" + tagged + "%{T-}"
+def glyphs(markup):
+    """Draw with the "LLM Usage" font, built by llm-usage-font.py."""
+    return f"<span font_family='LLM Usage'>{markup}</span>"
 
 
 def level(u):
@@ -304,21 +295,21 @@ def gauge(u, color):
     n = round(min(max(u, 0), 100) / 100 * STEPS)
     if u > 0:
         n = max(n, 1)  # any use at all shows a sliver
-    return glyphs(tag(chr(0x100100 + n), color) + tag(chr(0x100200 + n), TRACK))
+    return glyphs(span(chr(0x100100 + n), color) + span(chr(0x100200 + n), TRACK))
 
 
 def stale(state):
     return bool(state["error"]) and time.time() - state["ok_at"] > STALE
 
 
-def bar_line(provider, state):
+def bar_text(provider, state):
     if state.get("hidden"):
         return ""
     glyph, brand = ICONS[provider]
-    icon = glyphs(tag(glyph, brand))
+    icon = glyphs(span(glyph, brand))
     limits = state["limits"]
     if not limits:
-        return f"{icon} {tag('n/a', RED)}"
+        return f"{icon} {span('n/a', RED)}"
     main = limits[0]["group"]
     groups = {}
     for lim in limits:
@@ -329,12 +320,12 @@ def bar_line(provider, state):
         if name != main:
             if not any(used(l) for l in lims):
                 continue
-            parts.append(tag(name.split()[0], LABEL))
+            parts.append(span(name.split()[0], LABEL))
         for lim in lims:
             u = used(lim)
             color = DIM if stale(state) else level(u)
-            text = tag(f"{u}%", color) if stale(state) or u >= WARN else f"{u}%"
-            parts.append(f"{tag(lim['window'], LABEL)} {gauge(u, color)} {text}")
+            text = span(f"{u}%", color) if stale(state) or u >= WARN else f"{u}%"
+            parts.append(f"{span(lim['window'], LABEL)} {gauge(u, color)} {text}")
     return "  ".join(parts)
 
 
@@ -347,7 +338,7 @@ def reset_text(ts):
     return f"resets in {span} ({datetime.fromtimestamp(ts):%a %H:%M})"
 
 
-def details_markup(provider, state):
+def tooltip_markup(provider, state):
     lines = [span(NAMES[provider], ICONS[provider][1], "weight='bold' size='large'")]
     group = None
     main = state["limits"][0]["group"] if state["limits"] else None
@@ -369,37 +360,23 @@ def details_markup(provider, state):
 
 
 def waybar_line(provider, state):
-    text = bar_line(provider, state)  # Waybar hides a module with empty text
-    tooltip = details_markup(provider, state) if text else ""
+    text = bar_text(provider, state)  # Waybar hides a module with empty text
+    tooltip = tooltip_markup(provider, state) if text else ""
     return json.dumps({"text": text, "tooltip": tooltip}, ensure_ascii=False)
-
-
-def details(provider):
-    markup = details_markup(provider, load(provider))
-    theme = (
-        "* { font: \"FiraCode Nerd Font 11\"; }"
-        "window { width: 660px; border: 2px; border-color: #6272a4; border-radius: 8px;"
-        " background-color: #282a36; }"
-        "error-message, textbox { background-color: #282a36; border: 0; }"
-        "error-message { padding: 18px; }"
-    )
-    # -m -3: open at the mouse pointer
-    subprocess.run(["rofi", "-m", "-3", "-markup", "-theme-str", theme, "-e", markup])
 
 
 def run(provider):
     signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGUSR1})
-    line = waybar_line if WAYBAR else bar_line
     state = load(provider)
     forced = None
     if state["limits"]:
-        print(line(provider, state), flush=True)
+        print(waybar_line(provider, state), flush=True)
     while True:
         if forced and time.time() - state["tried_at"] < MIN_GAP:
             forced = None  # the usage APIs rate-limit rapid requests
         if forced or due(provider, state):
             state = refresh(provider)
-        print(line(provider, state), flush=True)
+        print(waybar_line(provider, state), flush=True)
         # wake every minute so window resets and new logins show up promptly
         forced = signal.sigtimedwait({signal.SIGUSR1}, 60)
 
@@ -407,9 +384,8 @@ def run(provider):
 if __name__ == "__main__":
     if len(sys.argv) < 2 or sys.argv[1] not in FETCH:
         sys.exit(__doc__)
-    if "--waybar" in sys.argv:
-        use_waybar()
+    use_palette()
     try:
-        details(sys.argv[1]) if "--details" in sys.argv else run(sys.argv[1])
+        run(sys.argv[1])
     except (BrokenPipeError, KeyboardInterrupt):
         os._exit(0)

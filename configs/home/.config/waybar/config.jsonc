@@ -71,14 +71,13 @@
         "on-click": "ghostty -e paru -Syu"
     },
 
-    // Hover: devices, click: open Trayscale, right click: connect or disconnect
+    // Hover: devices, click: open Trayscale
     "custom/tailscale": {
         "exec": "~/.config/waybar/scripts/tailscale.sh",
         "return-type": "json",
         "interval": 5,
-        "signal": 8,
         "on-click": "trayscale",
-        "on-click-right": "~/.config/waybar/scripts/tailscale.sh toggle"
+        "on-click-right": "trayscale"
     },
 
     "network": {

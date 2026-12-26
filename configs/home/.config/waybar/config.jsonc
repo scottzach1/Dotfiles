@@ -15,7 +15,7 @@
         "custom/llm-antigravity",
         "custom/llm-openai",
         "custom/updates",
-        "custom/mullvad",
+        "custom/tailscale",
         "network",
         "pulseaudio",
         "disk",
@@ -71,12 +71,14 @@
         "on-click": "ghostty -e paru -Syu"
     },
 
-    "custom/mullvad": {
-        "exec": "~/.config/waybar/scripts/mullvad.sh",
+    // Hover: devices, click: open Trayscale, right click: connect or disconnect
+    "custom/tailscale": {
+        "exec": "~/.config/waybar/scripts/tailscale.sh",
         "return-type": "json",
         "interval": 5,
-        "on-click": "mullvad connect",
-        "on-click-right": "mullvad disconnect"
+        "signal": 8,
+        "on-click": "trayscale",
+        "on-click-right": "~/.config/waybar/scripts/tailscale.sh toggle"
     },
 
     "network": {

@@ -26,8 +26,10 @@ if [ "$1" = 0 ]; then
 	ghostty --class=scratchpad.dropdown --window-decoration=none --window-width=115 --window-height=46 &
 	waybar -c "$HOME/.config/zbspwm/waybar.jsonc" -s "$HOME/.config/zbspwm/waybar.css" &
 	mako &
-	hyprpaper &
+	awww-daemon &
 	hypridle -c "$HOME/.config/zbspwm/hypridle.conf" &
 	nm-applet --indicator &
 	blueman-applet &
+	# Sets the light or dark theme. The restart gives it the environment of this session.
+	(sleep 2; systemctl --user restart darkman.service) &
 fi

@@ -4,6 +4,7 @@ amd-ucode
 appmenu-gtk-module
 arandr
 autorandr
+awww
 azure-cli
 base
 base-devel
@@ -14,6 +15,7 @@ bluez-utils
 bspwm
 chromium
 csvlens
+darkman
 dhcpcd
 dialog
 dnsmasq
@@ -53,7 +55,6 @@ htop
 hwinfo
 hypridle
 hyprlock
-hyprpaper
 inkscape
 jq
 kitty

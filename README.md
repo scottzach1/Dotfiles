@@ -56,6 +56,18 @@ In the future I will try to automate with a script and list all required depende
    bash 1_post_install.sh
    ```
 
+## Wayland with zbspwm
+
+The desktop runs [river](https://codeberg.org/river/river) with zbspwm, my rewrite
+of bspwm for it. That repository is still private, so build it there and put the
+binary in `~/.local/bin/zbspwm`. Then choose River on the login screen.
+
+- `~/.config/river/init` starts the session, and zbspwm again if it crashes. The
+  log is `~/.local/state/zbspwm.log`
+- `~/.config/zbspwm/bspwmrc` has the settings, rules and programs to start
+- `~/.config/zbspwm/sxhkdrc` has the hotkeys. `super + alt + r` reads both again
+- The bspwm session still works, with its own files
+
 ## Screenshot laptop w/ bspwm + polybar
 
 <p align="center">

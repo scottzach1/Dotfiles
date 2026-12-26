@@ -1,0 +1,8 @@
+# See docs/scope.md of zgreeter for all settings.
+user = "zaci"
+session = "river -no-xwayland"
+environment = ["XDG_SESSION_TYPE=wayland"]
+
+mode = "5120x1440@120"
+wallpaper = "/usr/share/backgrounds/falseWallpaper.png"
+picture = "/etc/greetd/zgreeter.png"

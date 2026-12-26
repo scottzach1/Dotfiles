@@ -14,12 +14,10 @@ goland-jre
 lightdm-settings
 ntfsfixboot
 nvm
-polybar
 powershell-bin
 pycharm-professional
 qt5-styleplugins
 rider
-siji-git
 simplescreenrecorder
 snapd
 tabbed-git
@@ -31,5 +29,4 @@ visual-studio-code-bin
 webstorm
 webstorm-jre
 xautolock
-xtitle
 yay

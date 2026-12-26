@@ -69,7 +69,6 @@ init_keyring() {
 
 # eval 'init_keyring' > /dev/null &
 
-sh "$HOME/.config/polybar/launch.sh" > /dev/null &
 # sh "$HOME/unlock.sh" > /dev/null & # Unlock encrypted drives.
 # sh "$HOME/.screenlayout/default.sh" > /dev/null & # Init display with correct resolution.
 # sh "$HOME/.onedrive.sh" &

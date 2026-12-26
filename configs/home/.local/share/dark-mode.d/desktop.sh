@@ -13,6 +13,9 @@ cp "$cfg/mako/config-mocha" "$cfg/mako/config" 2>/dev/null && makoctl reload 2>/
 # fuzzel (launched on demand — no reload needed)
 cp "$cfg/fuzzel/fuzzel-mocha.ini" "$cfg/fuzzel/fuzzel.ini" 2>/dev/null
 
+# hyprlock (read when it locks)
+cp "$cfg/hypr/hyprlock-mocha.conf" "$cfg/hypr/hyprlock-theme.conf" 2>/dev/null
+
 # kitty, if it has the theme files (live reload of every running instance)
 cp "$cfg/kitty/theme-mocha.conf" "$cfg/kitty/current-theme.conf" 2>/dev/null && pkill -SIGUSR1 -x kitty
 

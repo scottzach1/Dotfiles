@@ -28,6 +28,7 @@ if [ "$1" = 0 ]; then
 	mako &
 	awww-daemon &
 	hypridle -c "$HOME/.config/zbspwm/hypridle.conf" &
+	"$HOME/.config/zbspwm/keep-awake.py" &
 	nm-applet --indicator &
 	blueman-applet &
 	# Sets the light or dark theme. The restart gives it the environment of this session.

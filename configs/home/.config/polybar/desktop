@@ -69,12 +69,14 @@ module-margin-left = 1
 module-margin-right = 1
 
 font-0 = FiraCode Nerd Font:pixelsize=10;0
+; icons and bars for the llm-* modules, built by scripts/desktop/llm-usage-font.py
+font-1 = LLM Usage:pixelsize=10;0
 ;font-1 = unifont:fontformat=truetype:size=8:antialias=false;0
 ;font-2 = siji:pixelsize=10;1
 
 modules-left = bspwm
 modules-center = window-title
-modules-right = mpd pulseaudio wlan eth updates-aur filesystem memory cpu cpu-temp date
+modules-right = mpd llm-claude llm-antigravity llm-openai pulseaudio wlan eth updates-aur filesystem memory cpu cpu-temp date
 
 tray-position = right
 tray-padding = 0
@@ -305,6 +307,40 @@ format-foreground = ${colors.background}
 format-background = ${colors.yellow}
 
 click-left = kitty
+
+; LLM usage limits (percent used). Left click: details, right click: refresh now
+[module/llm-claude]
+type = custom/script
+exec = ~/.config/polybar/scripts/desktop/llm-usage.py claude
+tail = true
+
+format-foreground = ${colors.foreground}
+format-background = ${colors.selection}
+
+click-left = ~/.config/polybar/scripts/desktop/llm-usage.py claude --details &
+click-right = kill -USR1 %pid%
+
+[module/llm-antigravity]
+type = custom/script
+exec = ~/.config/polybar/scripts/desktop/llm-usage.py antigravity
+tail = true
+
+format-foreground = ${colors.foreground}
+format-background = ${colors.selection}
+
+click-left = ~/.config/polybar/scripts/desktop/llm-usage.py antigravity --details &
+click-right = kill -USR1 %pid%
+
+[module/llm-openai]
+type = custom/script
+exec = ~/.config/polybar/scripts/desktop/llm-usage.py openai
+tail = true
+
+format-foreground = ${colors.foreground}
+format-background = ${colors.selection}
+
+click-left = ~/.config/polybar/scripts/desktop/llm-usage.py openai --details &
+click-right = kill -USR1 %pid%
 
 [module/filesystem]
 type = internal/fs

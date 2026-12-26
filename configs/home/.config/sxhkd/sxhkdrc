@@ -33,10 +33,6 @@ super + alt + @space
 super + alt + s
 	pkill -USR1 -x sxhkd
 
-# relaunch polybar
-super + alt + p
-	sh "$HOME/.config/polybar/launch.sh"
-
 # quit/restart picom
 super + alt + {_,shift + }t
   eval 'pkill picom && sleep 0.1s || true' && picom -b \

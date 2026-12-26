@@ -1,5 +1,5 @@
 #!/bin/sh
-# Ported from polybar. Uses checkupdates (repo) + paru (AUR). Given the AUR
+# Uses checkupdates (repo) + paru (AUR). Given the AUR
 # supply-chain concerns driving this migration, repo updates are counted first
 # and AUR is best-effort — swap `paru -Qua` out entirely if you drop the AUR.
 # 󰏔 = package-up (updates available), 󰄬 = check (up to date).

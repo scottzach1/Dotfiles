@@ -6,7 +6,10 @@ cfg="$HOME/.config"
 hyprctl reload >/dev/null 2>&1
 
 # Wallpaper
-hyprctl hyprpaper wallpaper ",$HOME/.local/share/backgrounds/macos-big-sur-light.jpg,cover" >/dev/null 2>&1
+# (hyprpaper has no IPC outside Hyprland, so edit its config and restart it. systemd-run
+# keeps it out of darkman's cgroup. If it isn't running yet, login starts it.)
+sed -i 's|^\( *path = \).*|\1~/.local/share/backgrounds/macos-big-sur-light.jpg|' "$cfg/hypr/hyprpaper.conf"
+pkill -x hyprpaper && systemd-run --user --quiet --collect hyprpaper
 
 # waybar
 cp "$cfg/waybar/colors-latte.css" "$cfg/waybar/colors.css" 2>/dev/null && killall -SIGUSR2 waybar 2>/dev/null

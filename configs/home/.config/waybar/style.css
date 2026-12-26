@@ -36,7 +36,7 @@ window#waybar {
 
 /* --- right-side modules: rounded "pill" with gaps so they don't run together --- */
 #custom-llm-claude, #custom-llm-antigravity, #custom-llm-openai,
-#custom-updates, #custom-mullvad, #network, #pulseaudio,
+#custom-updates, #custom-tailscale, #network, #pulseaudio,
 #disk, #memory, #custom-cpucores, #cpu, #temperature, #clock {
     margin: 4px 3px;
     padding: 0 12px;
@@ -50,9 +50,10 @@ window#waybar {
 /* per-module colour (Catppuccin) */
 #custom-llm-claude, #custom-llm-antigravity, #custom-llm-openai { background: @surface0; color: @text; }
 #custom-updates { background: @yellow;   color: @base; }
-#custom-mullvad.connected    { background: @green;  color: @base; }
-#custom-mullvad.connecting   { background: @yellow; color: @base; }
-#custom-mullvad.disconnected { background: @surface1; color: @subtext; }
+#custom-tailscale.connected    { background: @green;  color: @base; }
+#custom-tailscale.exit-node    { background: @blue;   color: @base; }
+#custom-tailscale.connecting   { background: @yellow; color: @base; }
+#custom-tailscale.disconnected { background: @surface1; color: @subtext; }
 #network      { background: @surface1; color: @text; }
 #pulseaudio   { background: @peach;    color: @base; }
 #pulseaudio.muted { background: @surface1; color: @subtext; }

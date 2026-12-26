@@ -19,11 +19,11 @@ super + Return
 
 # program launcher
 super + @space
-	rofi -show run
+	fuzzel
 
 # emoji keeb
 super + period
-	emote
+	rofimoji --selector fuzzel --clipboarder wl-copy --typer wtype --action type copy
 
 # window selector
 super + alt + @space
@@ -52,10 +52,6 @@ super + p
 # WebStorm
 super + w
 	webstorm
-
-# KeepassXC
-super + k
-	keepassxc
 
 # Thunar
 super + t
@@ -265,9 +261,9 @@ super + {_,shift + }n
 
 # Screen brightness controls
 XF86MonBrightnessUp
-	xbacklight -inc 5
+	brightnessctl set 5%+
 XF86MonBrightnessDown
-	xbacklight -dec 5
+	brightnessctl set 5%-
 
 # Audio volume cnotrols (pulseaudio)
 XF86AudioRaiseVolume

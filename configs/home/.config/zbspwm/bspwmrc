@@ -34,6 +34,8 @@ if [ "$1" = 0 ]; then
 	awww-daemon &
 	hypridle -c "$HOME/.config/zbspwm/hypridle.conf" &
 	"$HOME/.config/zbspwm/keep-awake.py" &
+	# Asks for the password when an application needs administrator rights.
+	/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 &
 	nm-applet --indicator &
 	blueman-applet &
 	# Sets the light or dark theme. The restart gives it the environment of this session.

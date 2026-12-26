@@ -1,8 +1,9 @@
 export EDITOR=/usr/bin/nvim
-export BROWSER=/usr/bin/firefox
-export TERMINAL=/usr/bin/terminator
+export BROWSER=/usr/bin/google-chrome-stable
+export TERMINAL=/usr/bin/ghostty
 
 export QT_QPA_PLATFORMTHEME="qt5ct"
-export GTK2_RC_FILES="$HOME/.gtkrc-2.0"
-export QT_STYLE_OVERRIDE=gtk
-export QT_QPA_PLATFORMTHEME=gtk2
+
+
+# The login screen reads this file, not the fish config, so the session needs its paths here.
+export PATH="$HOME/.local/bin:$HOME/.dotnet/tools:$HOME/.bun/bin:$PATH"

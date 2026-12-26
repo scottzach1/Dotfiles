@@ -24,6 +24,8 @@ from datetime import datetime
 from pathlib import Path
 
 INTERVAL = 300  # seconds between refreshes
+MIN_GAP = 30  # ignore clicks sooner than this after the last refresh
+STALE = 900  # grey out the numbers once they are this old
 WARN, CRIT = 70, 90  # percent used
 
 GREEN, YELLOW, RED, DIM = "#50fa7b", "#f1fa8c", "#ff5555", "#88868a"
@@ -305,6 +307,10 @@ def gauge(u, color):
     return glyphs(tag(chr(0x100100 + n), color) + tag(chr(0x100200 + n), TRACK))
 
 
+def stale(state):
+    return bool(state["error"]) and time.time() - state["ok_at"] > STALE
+
+
 def bar_line(provider, state):
     if state.get("hidden"):
         return ""
@@ -326,8 +332,8 @@ def bar_line(provider, state):
             parts.append(tag(name.split()[0], LABEL))
         for lim in lims:
             u = used(lim)
-            color = DIM if state["error"] else level(u)
-            text = tag(f"{u}%", color) if state["error"] or u >= WARN else f"{u}%"
+            color = DIM if stale(state) else level(u)
+            text = tag(f"{u}%", color) if stale(state) or u >= WARN else f"{u}%"
             parts.append(f"{tag(lim['window'], LABEL)} {gauge(u, color)} {text}")
     return "  ".join(parts)
 
@@ -389,6 +395,8 @@ def run(provider):
     if state["limits"]:
         print(line(provider, state), flush=True)
     while True:
+        if forced and time.time() - state["tried_at"] < MIN_GAP:
+            forced = None  # the usage APIs rate-limit rapid requests
         if forced or due(provider, state):
             state = refresh(provider)
         print(line(provider, state), flush=True)

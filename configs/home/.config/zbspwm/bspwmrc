@@ -5,7 +5,7 @@ bspc monitor -d I II III IV V VI VII VIII
 
 bspc config border_width 1
 bspc config window_gap 5
-bspc config animation_duration 120
+bspc config animation_duration 90
 bspc config split_ratio 0.5
 bspc config borderless_monocle true
 bspc config gapless_monocle true
@@ -30,6 +30,9 @@ bspc rule -a dev.deedles.Trayscale state=floating
 bspc subscribe monitor_add | while read -r _; do "$HOME/.config/zbspwm/monitor.sh"; done &
 
 if [ "$1" = 0 ]; then
+	# Stays in the background, so that the hotkey opens a terminal at once.
+	ghostty --gtk-single-instance=true --initial-window=false --quit-after-last-window-closed=false \
+		--window-inherit-working-directory=false &
 	ghostty --class=scratchpad.dropdown --window-decoration=none --window-width=115 --window-height=46 &
 	waybar -c "$HOME/.config/zbspwm/waybar.jsonc" -s "$HOME/.config/zbspwm/waybar.css" &
 	mako &

@@ -16,9 +16,6 @@ cp "$cfg/fuzzel/fuzzel-mocha.ini" "$cfg/fuzzel/fuzzel.ini" 2>/dev/null
 # hyprlock (read when it locks)
 cp "$cfg/hypr/hyprlock-mocha.conf" "$cfg/hypr/hyprlock-theme.conf" 2>/dev/null
 
-# kitty, if it has the theme files (live reload of every running instance)
-cp "$cfg/kitty/theme-mocha.conf" "$cfg/kitty/current-theme.conf" 2>/dev/null && pkill -SIGUSR1 -x kitty
-
 # ghostty follows the portal natively — nothing to do.
 
 # GTK3 + libadwaita/GTK4 preference

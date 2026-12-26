@@ -1,0 +1,7 @@
+[terminal]
+vt = 1
+
+[default_session]
+# Without Xwayland. For an application that needs X11, remove -no-xwayland.
+command = "tuigreet --time --remember --asterisks --env XDG_SESSION_TYPE=wayland --cmd 'river -no-xwayland'"
+user = "greeter"

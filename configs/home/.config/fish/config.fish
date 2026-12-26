@@ -15,19 +15,12 @@ set term "ghostty"
 fish_add_path ~/.local/bin
 
 set -x EDITOR /usr/bin/nvim
-set -x BROWSER /usr/bin/firefox
+set -x BROWSER /usr/bin/google-chrome-stable
 set -x TERMINAL /usr/bin/ghostty
-set -x QT_STYLE_OVERRIDE gtk2
-set -x QT_QPA_PLATFORMTHEM gtk2
-set -x SXHKD_SHELL /bin/bash
+set -x QT_QPA_PLATFORMTHEME qt5ct
 
 # No greeting when starting an interactive shell.
 function fish_greeting
-end
-
-# Init Gnome keyring daemon.
-if test -n "$DESKTOP_SESSION"
-   set (gnome-keyring-daemon --start | string split "=")
 end
 
 # Sudo

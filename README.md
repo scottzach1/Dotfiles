@@ -59,14 +59,20 @@ In the future I will try to automate with a script and list all required depende
 ## Wayland with zbspwm
 
 The desktop runs [river](https://codeberg.org/river/river) with zbspwm, my rewrite
-of bspwm for it. That repository is still private, so build it there and put the
-binary in `~/.local/bin/zbspwm`. Then choose River on the login screen.
+of bspwm for it. Nothing uses X11, and Xwayland is off. The zbspwm repository is still
+private, so build it there and install both programs:
 
+```shell
+cargo build --release && install -t ~/.local/bin target/release/zbspwm target/release/bspc
+```
+
+- `greetd` shows the login screen with `tuigreet`, and starts river. The settings are in
+  `/etc/greetd/config.toml`. For an application that needs X11, remove `-no-xwayland` there
+- `~/.profile` sets the environment of the session. The login does not read the fish config
 - `~/.config/river/init` starts the session, and zbspwm again if it crashes. The
   log is `~/.local/state/zbspwm.log`
 - `~/.config/zbspwm/bspwmrc` has the settings, rules and programs to start
 - `~/.config/zbspwm/sxhkdrc` has the hotkeys. `super + alt + r` reads both again
-- The bspwm session still works, with its own files
 
 ### Lock screen
 

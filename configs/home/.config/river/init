@@ -10,10 +10,10 @@ export ELECTRON_OZONE_PLATFORM_HINT=auto
 shared="WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE"
 # Programs started by systemd and D-Bus, such as screen sharing, need these too.
 dbus-update-activation-environment --systemd $shared
-# They may be left over from bspwm. They start again when needed.
-systemctl --user stop dunst.service xdg-desktop-portal.service xdg-desktop-portal-gtk.service
+# They may be left over from an earlier session. They start again when needed.
+systemctl --user stop xdg-desktop-portal.service xdg-desktop-portal-gtk.service
 
-# So that a later bspwm session does not find them.
+# So that a later session does not find them.
 cleanup() {
 	systemctl --user unset-environment $shared
 	systemctl --user stop xdg-desktop-portal.service xdg-desktop-portal-gtk.service xdg-desktop-portal-wlr.service

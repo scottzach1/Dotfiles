@@ -229,8 +229,17 @@ super + alt + shift + {Left,Down,Up,Right}
 #                         *** Application binding settings ***                    #
 ##=======================================##
 
+# screenshot of a part of the screen
 super + shift + s
-	grim -g "$(slurp)" - | swappy -f -
+	znip region
+
+# screenshot of the focused window, or with ctrl of the one you click
+super + {_,ctrl + }Print
+	znip window {_,--pick}
+
+# screenshot of the whole monitor
+Print
+	znip screen
 
 ##==========================================##
 #                         *** Scratchpad related settings ***                     #

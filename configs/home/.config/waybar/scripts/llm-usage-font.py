@@ -3,7 +3,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["fonttools"]
 # ///
-"""Builds the "LLM Usage" font used by llm-usage.py (polybar can only draw glyphs).
+"""Builds the "LLM Usage" font used by llm-usage.py.
 Only needed to change icons or bars. Requires uv, which fetches fonttools:
 
   ./llm-usage-font.py && fc-cache -f

@@ -15,7 +15,7 @@
 
 # terminal emulator
 super + Return
-	ghostty
+	ghostty +new-window || ghostty
 
 # program launcher
 super + @space

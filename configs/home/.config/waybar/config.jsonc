@@ -12,6 +12,9 @@
     "modules-left": ["hyprland/workspaces", "hyprland/submap"],
     "modules-center": ["hyprland/window"],
     "modules-right": [
+        "custom/llm-claude",
+        "custom/llm-antigravity",
+        "custom/llm-openai",
         "custom/updates",
         "custom/mullvad",
         "network",
@@ -38,6 +41,29 @@
     "hyprland/window": {
         "max-length": 80,
         "separate-outputs": true
+    },
+
+    // LLM usage limits (percent used). Hover: details, click: refresh now.
+    // Hidden when the CLI is missing or signed out.
+    "custom/llm-claude": {
+        "exec": "~/.config/polybar/scripts/desktop/llm-usage.py claude --waybar",
+        "return-type": "json",
+        "restart-interval": 10,
+        "on-click": "pkill -USR1 -f '^python3 .*llm-usage.py claude --waybar$'"
+    },
+
+    "custom/llm-antigravity": {
+        "exec": "~/.config/polybar/scripts/desktop/llm-usage.py antigravity --waybar",
+        "return-type": "json",
+        "restart-interval": 10,
+        "on-click": "pkill -USR1 -f '^python3 .*llm-usage.py antigravity --waybar$'"
+    },
+
+    "custom/llm-openai": {
+        "exec": "~/.config/polybar/scripts/desktop/llm-usage.py openai --waybar",
+        "return-type": "json",
+        "restart-interval": 10,
+        "on-click": "pkill -USR1 -f '^python3 .*llm-usage.py openai --waybar$'"
     },
 
     "custom/updates": {

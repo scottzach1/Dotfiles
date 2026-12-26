@@ -1,0 +1,34 @@
+#!/bin/sh
+# River runs this at login. It starts zbspwm, and again if it ever crashes.
+exec >>"$HOME/.local/state/zbspwm.log" 2>&1
+echo "== session started $(date)"
+
+export XDG_CURRENT_DESKTOP=river
+export _JAVA_AWT_WM_NONREPARENTING=1
+export ELECTRON_OZONE_PLATFORM_HINT=auto
+
+shared="WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE"
+# Programs started by systemd and D-Bus, such as screen sharing, need these too.
+dbus-update-activation-environment --systemd $shared
+# They may be left over from bspwm. They start again when needed.
+systemctl --user stop dunst.service xdg-desktop-portal.service xdg-desktop-portal-gtk.service
+
+# So that a later bspwm session does not find them.
+cleanup() {
+	systemctl --user unset-environment $shared
+	systemctl --user stop xdg-desktop-portal.service xdg-desktop-portal-gtk.service xdg-desktop-portal-wlr.service
+	echo "== session ended $(date)"
+	exit 0
+}
+trap cleanup TERM INT HUP
+
+"$HOME/.config/zbspwm/monitor.sh"
+
+tries=0
+while [ "$tries" -lt 10 ]; do
+	"$HOME/.local/bin/zbspwm" --sxhkdrc "$HOME/.config/zbspwm/sxhkdrc"
+	tries=$((tries + 1))
+	echo "== zbspwm ended ($tries) $(date)"
+	sleep 1
+done
+cleanup

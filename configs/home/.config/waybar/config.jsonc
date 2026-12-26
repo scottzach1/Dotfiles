@@ -46,24 +46,24 @@
     // LLM usage limits (percent used). Hover: details, click: refresh now.
     // Hidden when the CLI is missing or signed out.
     "custom/llm-claude": {
-        "exec": "~/.config/polybar/scripts/desktop/llm-usage.py claude --waybar",
+        "exec": "~/.config/waybar/scripts/llm-usage.py claude",
         "return-type": "json",
         "restart-interval": 10,
-        "on-click": "pkill -USR1 -f '^python3 .*llm-usage.py claude --waybar$'"
+        "on-click": "pkill -USR1 -f '^python3 .*llm-usage.py claude$'"
     },
 
     "custom/llm-antigravity": {
-        "exec": "~/.config/polybar/scripts/desktop/llm-usage.py antigravity --waybar",
+        "exec": "~/.config/waybar/scripts/llm-usage.py antigravity",
         "return-type": "json",
         "restart-interval": 10,
-        "on-click": "pkill -USR1 -f '^python3 .*llm-usage.py antigravity --waybar$'"
+        "on-click": "pkill -USR1 -f '^python3 .*llm-usage.py antigravity$'"
     },
 
     "custom/llm-openai": {
-        "exec": "~/.config/polybar/scripts/desktop/llm-usage.py openai --waybar",
+        "exec": "~/.config/waybar/scripts/llm-usage.py openai",
         "return-type": "json",
         "restart-interval": 10,
-        "on-click": "pkill -USR1 -f '^python3 .*llm-usage.py openai --waybar$'"
+        "on-click": "pkill -USR1 -f '^python3 .*llm-usage.py openai$'"
     },
 
     "custom/updates": {

@@ -68,13 +68,19 @@ binary in `~/.local/bin/zbspwm`. Then choose River on the login screen.
 - `~/.config/zbspwm/sxhkdrc` has the hotkeys. `super + alt + r` reads both again
 - The bspwm session still works, with its own files
 
+### Lock screen
+
+`hypridle` locks with `hyprlock` after 1 minute, and turns the screen off after 2. The times
+are in `~/.config/zbspwm/hypridle.conf`. Leave the pointer in the bottom left corner of a
+screen to prevent both. `super + shift + x` locks at once.
+
 ### Light and dark
 
 `darkman` switches between Catppuccin Latte and Mocha at sunrise and sunset, for the
 coordinates in `~/.config/darkman/config.yaml`. `darkman toggle` switches by hand.
 
 - `~/.local/share/{light,dark}-mode.d/desktop.sh` do the work: Waybar, mako, fuzzel,
-  GTK and the wallpaper. Ghostty and Chrome follow the system setting themselves
+  hyprlock, GTK and the wallpaper. Ghostty and Chrome follow the system setting themselves
 - `awww` draws the wallpaper. Change the picture on the last line of each script
 
 ## Screenshot laptop w/ bspwm + polybar

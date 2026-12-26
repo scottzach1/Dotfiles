@@ -18,6 +18,11 @@ bspc config presel_feedback_color "#6272a4"
 bspc rule -a scratchpad.dropdown sticky=on state=floating hidden=on
 bspc rule -a "File Transfer" state=floating
 bspc rule -a processing-core-PApplet state=floating
+# The start and "select a project" windows of JetBrains, which ignore the size of a tile.
+for ide in PyCharm "JetBrains Rider" WebStorm "IntelliJ IDEA"; do
+	bspc rule -a "*:*:$ide" state=floating
+	bspc rule -a "*:*:Welcome to $ide" state=floating
+done
 
 # The monitor forgets its mode when it is turned off and on. This ends when zbspwm restarts.
 bspc subscribe monitor_add | while read -r _; do "$HOME/.config/zbspwm/monitor.sh"; done &

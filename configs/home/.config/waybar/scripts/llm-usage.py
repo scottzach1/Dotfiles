@@ -102,7 +102,7 @@ def agy_usage(home=None):
     env = dict(os.environ, AGY_CLI_DISABLE_AUTO_UPDATE="true")
     if home:
         env.update(HOME=str(home), AGY_CLI_FORCE_FILE_TOKEN_STORAGE="1")
-    p = subprocess.run([find_cli("agy"), "usage", "--json"], env=env,
+    p = subprocess.run([find_cli("agy"), "usage", "--json"], check=False, env=env,
                        stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
     try:
         return json.loads(p.stdout)["command"]["data"]["groups"]
@@ -244,7 +244,7 @@ def refresh(provider):
         state["ok_at"], state["error"], state["hidden"] = time.time(), None, False
     except NotSetUp as e:
         state["limits"], state["error"], state["hidden"] = [], str(e), True
-    except Exception as e:  # keep the last good numbers, shown dimmed
+    except Exception as e:  # noqa: BLE001  keep the last good numbers, shown dimmed
         state["error"] = str(e) or type(e).__name__
     state["auth"] = auth_stamp(provider)
     CACHE.mkdir(parents=True, exist_ok=True)

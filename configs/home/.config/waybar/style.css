@@ -68,3 +68,11 @@ window#waybar {
 /* Temperature: normal subtle, critical red */
 #temperature          { background: @surface0; color: @text; }
 #temperature.critical { background: @red;       color: @base; }
+
+/* Tooltips: without this they keep the GTK theme's own background */
+tooltip {
+    background: @base;
+    border: 1px solid @overlay;
+    border-radius: 8px;
+}
+tooltip label { color: @text; padding: 4px; text-shadow: none; }

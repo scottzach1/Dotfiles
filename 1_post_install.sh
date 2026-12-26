@@ -3,7 +3,7 @@
 cd "$(dirname "$0")" || exit
 source ./lib.sh
 
-STEPS=(packages configs zbspwm znip nvim services disk)
+STEPS=(packages configs zbspwm znip zgreeter nvim services disk)
 DRY_RUN=
 
 usage() {
@@ -15,6 +15,7 @@ usage() {
 		  configs   Copy configs/ to ~ and /. Changed files are backed up first
 		  zbspwm    Build the window manager from its private repository
 		  znip      Build the screenshot tool from its private repository
+		  zgreeter  Build the login screen from its private repository
 		  nvim      Install the plugins of Neovim
 		  services  Enable the services and the login screen
 		  disk      Faster encryption on an SSD
@@ -77,12 +78,14 @@ configs_step() {
 	if [[ -d $HOME/.local/state/dotfiles-backup/$STAMP ]]; then
 		info "The files that changed are kept in ~/.local/state/dotfiles-backup/$STAMP"
 	fi
+	if [[ ! -x /usr/local/bin/zgreeter-session && " ${steps[*]} " != *" zgreeter "* ]]; then
+		warn "Before you restart, run: $0 zgreeter. Without it there is no login screen"
+	fi
 }
 
-# build NAME PROGRAM...: builds a private Rust project in ~/Projects and installs its programs.
+# build NAME: builds a private Rust project in ~/Projects.
 build() {
 	local name=$1 dir=$HOME/Projects/$1
-	shift
 	if [[ ! -d $dir ]]; then
 		run mkdir -p "$HOME/Projects"
 		gh auth status >/dev/null 2>&1 || run gh auth login
@@ -90,11 +93,26 @@ build() {
 	fi
 	[[ -n $DRY_RUN ]] || rustup default >/dev/null 2>&1 || rustup default stable
 	run env -C "$dir" cargo build --release --locked
-	run install -Dt "$HOME/.local/bin" "${@/#/$dir/target/release/}"
 }
 
-zbspwm_step() { build zbspwm zbspwm bspc; }
-znip_step() { build znip znip znip-edit; }
+zbspwm_step() {
+	build zbspwm
+	run install -Dt "$HOME/.local/bin" "$HOME"/Projects/zbspwm/target/release/{zbspwm,bspc}
+}
+
+znip_step() {
+	build znip
+	run install -Dt "$HOME/.local/bin" "$HOME"/Projects/znip/target/release/{znip,znip-edit}
+}
+
+zgreeter_step() {
+	local dir=$HOME/Projects/zgreeter config=/etc/greetd/zgreeter.toml
+	build zgreeter
+	# It belongs to root, so that no program of the user can replace the login screen.
+	run sudo install -Dt /usr/local/bin "$dir/target/release/zgreeter" "$dir/dist/zgreeter-session"
+	[[ $USER == zaci ]] || run sudo sed -i "s/^user = .*/user = \"$USER\"/" "$config"
+	[[ -f /etc/greetd/zgreeter.png ]] || info "For a picture on the login screen, put a PNG at /etc/greetd/zgreeter.png"
+}
 
 nvim_step() {
 	[[ -f $HOME/.config/nvim/lazy-lock.json ]] || return 0
@@ -105,12 +123,12 @@ services_step() {
 	run sudo systemctl enable --now NetworkManager bluetooth docker earlyoom tailscaled fstrim.timer
 	run systemctl --user enable darkman
 	# Without zbspwm, river shows an empty screen that does nothing.
-	if [[ -x $HOME/.local/bin/zbspwm && -x $HOME/.local/bin/bspc ]]; then
+	if [[ -x $HOME/.local/bin/zbspwm && -x $HOME/.local/bin/bspc && -x /usr/local/bin/zgreeter-session ]]; then
 		# Not --now: the login screen takes over tty1, where this may be running.
 		run sudo systemctl enable greetd
 		info "The login screen starts at the next restart"
 	else
-		warn "zbspwm is not installed, so the login screen stays off. Run: $0 zbspwm services"
+		warn "zbspwm or zgreeter is not installed, so the login screen stays off. Run: $0 zbspwm zgreeter services"
 	fi
 }
 

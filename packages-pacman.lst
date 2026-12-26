@@ -46,6 +46,7 @@ grim
 grub
 grub-customizer
 gspell
+gtk-layer-shell
 gtk4
 gtk4-docs
 gvfs
@@ -99,6 +100,7 @@ pulseaudio-alsa
 pulseaudio-bluetooth
 pyenv
 python-black
+python-gobject
 python-pipx
 python-tox
 qemu-full
@@ -147,6 +149,7 @@ webkit2gtk
 wget
 whois
 wireshark-qt
+wlopm
 wlr-randr
 wmname
 xclip

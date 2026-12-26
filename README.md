@@ -1,70 +1,74 @@
 # dotfiles
 
-This is a compilation of different dotfiles (unix configuration files) that I
-use on my Linux machines.
+My Arch Linux desktop: river and zbspwm on Wayland, with Waybar, Ghostty, fish and Neovim.
+It switches between Catppuccin Latte and Mocha with the sun.
 
-In the future I will try to automate with a script and list all required dependencies.
+![Dark desktop](screenshots/desktop-dark.webp)
 
-## Setup Instructions
+<details>
+<summary>More screenshots</summary>
 
-### Live ISO
+**Light**
 
-1. Boot from live Arch ISO in UEFI mode
-2. Update pacman package databases
+![Light desktop](screenshots/desktop-light.webp)
 
-   ```shell
-   pacman -Syy
-   ```
+**Ultrawide (32:9)**
 
-3. Install git
+![Ultrawide desktop](screenshots/ultrawide.webp)
 
-   ```shell
-   pacman -S git
-   ```
+**Launcher and lock screen**
 
-4. Clone this repository
+![Launcher](screenshots/launcher.webp)
+![Lock screen](screenshots/lock-screen.webp)
 
-   ```shell
-   git clone https://github.com/scottzach1/dotfiles.git && cd dotfiles
-   ```
+</details>
 
-5. Update configuration in [0_live_install.sh](0_live_install.sh)
+## Install
 
-   ```shell
-   # Configuration variables
-   TARGET_DISK="XXX"  # /dev/nvme0n1
-   SWAP_SIZE="16G"
-   HOSTNAME="desktop"
-   USERNAME="zaci"
-   TIMEZONE="Pacific/Auckland"
-   LOCALE="en_NZ.utf8"
-   KEYMAP="us"
-   ```
+You need an empty disk, a computer that starts in UEFI mode, and an internet connection.
 
-6. Run live install script
-
-   ```shell
-   bash 0_live_install.sh
-   ```
-
-### Post Install
-
-1. Reboot into Arch Linux
-2. Run post install script
-
-   ```shell
-   bash 1_post_install.sh
-   ```
-
-## Wayland with zbspwm
-
-The desktop runs [river](https://codeberg.org/river/river) with zbspwm, my rewrite
-of bspwm for it. Nothing uses X11, and Xwayland is off. The zbspwm repository is still
-private, so build it there and install both programs:
+**1. Install Arch.** Start the [Arch ISO](https://archlinux.org/download/), connect to the
+internet (`iwctl` for Wi-Fi), and run:
 
 ```shell
-cargo build --release && install -t ~/.local/bin target/release/zbspwm target/release/bspc
+pacman -Sy git
+git clone --depth 1 https://github.com/scottzach1/Dotfiles.git && cd Dotfiles
+./0_live_install.sh
 ```
+
+It asks for the disk, the names and the passwords, and shows what is on the disk before it
+erases it. The result is an encrypted disk with room to hibernate, and a user with `sudo`.
+
+**2. Set up the desktop.** Restart, log in, and run:
+
+```shell
+~/Clone/Github/dotfiles/1_post_install.sh
+```
+
+Restart again to see the login screen.
+
+### Later
+
+`1_post_install.sh` is safe to run again. Files that it replaces are kept in
+`~/.local/state/dotfiles-backup`.
+
+| Command | Effect |
+|---|---|
+| `./1_post_install.sh --dry-run` | Show what would change |
+| `./1_post_install.sh configs` | Only copy the configuration |
+| `./1_post_install.sh packages services` | Only these steps |
+| `./1_post_install.sh --help` | List the steps |
+| `./9_iso_rescue.sh` | From the ISO: open the installed system to repair it |
+
+The packages are in `packages-pacstrap.lst` (base system), `packages-pacman.lst` and
+`packages-paru.lst` (AUR). The configuration is in `configs/home` and `configs/root`, with the
+same paths as on the computer.
+
+## The desktop
+
+The desktop runs [river](https://codeberg.org/river/river) with zbspwm, my rewrite
+of bspwm for it. Nothing uses X11, and Xwayland is off. zbspwm is still private, so its
+installation step needs my GitHub account. After changing it, run `./1_post_install.sh zbspwm`.
 
 - `greetd` shows the login screen with `tuigreet`, and starts river. The settings are in
   `/etc/greetd/config.toml`. For an application that needs X11, remove `-no-xwayland` there
@@ -88,24 +92,6 @@ coordinates in `~/.config/darkman/config.yaml`. `darkman toggle` switches by han
 - `~/.local/share/{light,dark}-mode.d/desktop.sh` do the work: Waybar, mako, fuzzel,
   hyprlock, GTK and the wallpaper. Ghostty and Chrome follow the system setting themselves
 - `awww` draws the wallpaper. Change the picture on the last line of each script
-
-## Screenshot laptop w/ bspwm
-
-<p align="center">
-<img src="https://raw.githubusercontent.com/scottzach1/dotfiles/master/screenshots/laptop-bspwm.png">
-</p>
-
-## Screenshot laptop w/ i3wm + bumblebee status
-
-<p align="center">
-<img src="https://raw.githubusercontent.com/scottzach1/dotfiles/master/screenshots/laptop-i3wm.png">
-</p>
-
-## Screenshot desktop w/ bspwm
-
-<p align="center">
-<img src="https://raw.githubusercontent.com/scottzach1/dotfiles/master/screenshots/desktop-bspwm.png">
-</p>
 
 ## Author
 

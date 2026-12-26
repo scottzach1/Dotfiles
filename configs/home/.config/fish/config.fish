@@ -10,13 +10,13 @@
 # Fish Config
 
 set editor "nvim"
-set term "kitty"
+set term "ghostty"
 
 fish_add_path ~/.local/bin
 
 set -x EDITOR /usr/bin/nvim
 set -x BROWSER /usr/bin/firefox
-set -x TERMINAL /usr/bin/kitty
+set -x TERMINAL /usr/bin/ghostty
 set -x QT_STYLE_OVERRIDE gtk2
 set -x QT_QPA_PLATFORMTHEM gtk2
 set -x SXHKD_SHELL /bin/bash

@@ -1,7 +1,6 @@
 base
 base-devel
-dhcpcd
-dialog
+curl
 efibootmgr
 fish
 git
@@ -15,6 +14,4 @@ man-pages
 neovim
 networkmanager
 os-prober
-pacman
 tmux
-vi

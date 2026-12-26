@@ -1,216 +1,140 @@
 #!/bin/bash
-#                 _   _                 _     _
-#   ___  ___ ___ | |_| |_ ______ _  ___| |__ / |
-#  / __|/ __/ _ \| __| __|_  / _` |/ __| '_ \| |
-#  \__ \ (_| (_) | |_| |_ / / (_| | (__| | | | |
-#  |___/\___\___/ \__|\__/___\__,_|\___|_| |_|_|
-#
-#       Zac Scott (github.com/scottzach1)
-#
-# 1_post_install.sh
+# Sets up the desktop on a new Arch system. It is safe to run again, for example after git pull.
+cd "$(dirname "$0")" || exit
+source ./lib.sh
 
-# Color codes for output
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-NC='\033[0m' # No Color
+STEPS=(packages configs zbspwm nvim services disk)
+DRY_RUN=
 
-# Parse command line arguments
-VERBOSE=0
-while [[ $# -gt 0 ]]; do
-  case $1 in
-    -v|--verbose)
-      VERBOSE=1
-      shift
-      ;;
-    *)
-      echo "Unknown option: $1"
-      exit 1
-      ;;
-  esac
-done
+usage() {
+	cat <<-EOF
+		Usage: ./1_post_install.sh [--dry-run] [step...]
 
-# Exit on any error
-set -e
+		Runs all the steps, or only the ones you name:
+		  packages  Install paru and the packages in packages-*.lst
+		  configs   Copy configs/ to ~ and /. Changed files are backed up first
+		  zbspwm    Build the window manager from its private repository
+		  nvim      Install the plugins of Neovim
+		  services  Enable the services and the login screen
+		  disk      Faster encryption on an SSD
 
-# Enable command echoing only if verbose mode is on
-if [ "$VERBOSE" -eq 1 ]; then
-  set -x
-fi
+		--dry-run shows what would be done.
+	EOF
+}
 
-# Set up logging
-exec 1> >(tee "$(basename --suffix .sh "$0")_$(date +%Y%m%d_%H%M%S).log")
-exec 2>&1
+run() { if [[ -n $DRY_RUN ]]; then echo "  $*"; else "$@"; fi; }
 
-SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
-CLONE_DIR="$HOME/Clone/"
+packages_step() {
+	local list aur name
+	local known=() gone=()
+	online
+	run sudo pacman -Syu --needed base-devel git pciutils rustup
+	if ! command -v paru >/dev/null; then
+		info "Building paru"
+		[[ -n $DRY_RUN ]] || rustup default >/dev/null 2>&1 || rustup default stable
+		run rm -rf "$HOME/.cache/paru-build"
+		run git clone --depth 1 https://aur.archlinux.org/paru.git "$HOME/.cache/paru-build"
+		run env -C "$HOME/.cache/paru-build" makepkg -si
+	fi
 
-cleanup() {
-	local exit_code=$?
-	set +x # Turn off command echoing for cleanup
-	echo "Script exited with code: $exit_code"
-	if [ $exit_code -ne 0 ]; then
-		echo "Installation failed! Check the log file for details."
-		# Add any necessary cleanup here, like unmounting filesystems
-		if mountpoint -q /mnt/boot 2>/dev/null; then
-			umount /mnt/boot
+	# One name that Arch has dropped would stop all the others, so leave those out.
+	mapfile -t list < <(packages packages-pacman.lst)
+	[[ -n $(lspci -d 10de:) ]] && list+=(nvidia-open nvidia-utils)
+	for name in "${list[@]}"; do
+		if pacman -Si "$name" >/dev/null 2>&1; then known+=("$name"); else gone+=("$name"); fi
+	done
+	((${#gone[@]} == 0)) || warn "No longer in Arch, so skipped: ${gone[*]}"
+	run sudo pacman -S --needed "${known[@]}"
+
+	mapfile -t aur < <(packages packages-paru.lst)
+	run paru -S --needed "${aur[@]}"
+}
+
+# copy_tree FROM TO [sudo]: copies the files that differ, and keeps the old ones.
+copy_tree() {
+	local from=$1 to=$2 file mode backup=$HOME/.local/state/dotfiles-backup/$STAMP
+	shift 2
+	while IFS= read -rd '' file; do
+		cmp -s "$from/$file" "$to/$file" && continue
+		echo "  $to/$file"
+		[[ -n $DRY_RUN ]] && continue
+		if [[ -e $to/$file ]]; then
+			mkdir -p "$(dirname "$backup$to/$file")"
+			cp -p "$to/$file" "$backup$to/$file"
 		fi
-		if mountpoint -q /mnt 2>/dev/null; then
-			umount /mnt
-		fi
+		mode=644
+		[[ -x $from/$file ]] && mode=755
+		"$@" install -Dm"$mode" "$from/$file" "$to/$file"
+	done < <(find "$from" -type f -printf '%P\0')
+}
+
+configs_step() {
+	STAMP=$(date +%Y%m%d-%H%M%S)
+	copy_tree configs/home "$HOME"
+	copy_tree configs/root "" sudo
+	run fc-cache
+	if [[ -d $HOME/.local/state/dotfiles-backup/$STAMP ]]; then
+		info "The files that changed are kept in ~/.local/state/dotfiles-backup/$STAMP"
 	fi
 }
 
-log() {
-	local level=$1
+zbspwm_step() {
+	local dir=$HOME/Projects/zbspwm
+	if [[ ! -d $dir ]]; then
+		run mkdir -p "$HOME/Projects"
+		gh auth status >/dev/null 2>&1 || run gh auth login
+		run gh repo clone scottzach1/zbspwm "$dir"
+	fi
+	[[ -n $DRY_RUN ]] || rustup default >/dev/null 2>&1 || rustup default stable
+	run env -C "$dir" cargo build --release --locked
+	run install -Dt "$HOME/.local/bin" "$dir"/target/release/{zbspwm,bspc}
+}
 
-	shift
-	case "$level" in
-	"INFO")
-		echo -e "${GREEN}[INFO]${NC} $*"
-		;;
-	"WARN")
-		echo -e "${YELLOW}[WARN]${NC} $*"
-		;;
-	"ERROR")
-		echo -e "${RED}[ERROR]${NC} $*"
+nvim_step() {
+	local plug=$HOME/.local/share/nvim/site/autoload/plug.vim
+	[[ -f $HOME/.config/nvim/init.vim ]] || return 0
+	run curl -sfLo "$plug" --create-dirs https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
+	run nvim --headless +PlugInstall +qall
+}
+
+services_step() {
+	run sudo systemctl enable --now NetworkManager bluetooth docker earlyoom tailscaled fstrim.timer
+	run systemctl --user enable darkman
+	# Without zbspwm, river shows an empty screen that does nothing.
+	if [[ -x $HOME/.local/bin/zbspwm && -x $HOME/.local/bin/bspc ]]; then
+		# Not --now: the login screen takes over tty1, where this may be running.
+		run sudo systemctl enable greetd
+		info "The login screen starts at the next restart"
+	else
+		warn "zbspwm is not installed, so the login screen stays off. Run: $0 zbspwm services"
+	fi
+}
+
+disk_step() {
+	[[ -e /dev/mapper/luks ]] || return 0
+	info "Enter the password of the disk"
+	run sudo cryptsetup refresh --perf-no_read_workqueue --perf-no_write_workqueue --allow-discards --persistent luks
+}
+
+((EUID != 0)) || die "Run this as your own user, not as root"
+steps=()
+for argument in "$@"; do
+	case $argument in
+	-n | --dry-run) DRY_RUN=1 ;;
+	-h | --help) usage && exit ;;
+	*)
+		[[ " ${STEPS[*]} " == *" $argument "* ]] || { usage && die "There is no step $argument"; }
+		steps+=("$argument")
 		;;
 	esac
-}
+done
+((${#steps[@]})) || steps=("${STEPS[@]}")
 
-sanity_checks() {
-	# Check if script is run as root
-  if [ "$EUID" -eq 0 ]; then
-      log "ERROR" "This script must not be run as root"
-      exit 1
-  fi
-
-	# Check internet connectivity
-	if ! ping -c 1 archlinux.org >/dev/null 2>&1; then
-		error_exit "No internet connection"
-	fi
-
-	log "INFO" "All sanity checks passed"
-}
-
-setup_things() {
-	# Enable time synchronization
-	timedatectl set-ntp true
-}
-
-copy_configs() {
-	log "INFO" "Copying config files to home directory"
-	find configs/home -type f -printf '%P\0' |
-		while IFS= read -r -d '' item; do
-      mkdir -p "$HOME/$(dirname "$item")"
-			cp "configs/home/$item" "$HOME/$item"
-		done
-
-	log "INFO" "Copy config files to root filesystem"
-	find configs/root -type f -printf '%P\0' |
-		while IFS= read -r -d '' item; do
-      sudo mkdir -p "/$(dirname "$item")"
-			sudo cp "configs/root/$item" "/$item"
-		done
-}
-
-install_paru_git() {
-  if command -v paru >/dev/null 2>&1; then
-    log "INFO" "Paru is already installed (skipping install)"
-  else
-    log "INFO" "Installing paru from git"
-    # https://github.com/Morganamilo/paru
-    local target_dir="$CLONE_DIR/Aur/paru"
-    mkdir -p "$(dirname "$target_dir")"
-    sudo pacman -S --needed base-devel
-    git clone https://aur.archlinux.org/paru.git "$target_dir"
-    pushd "$target_dir" > /dev/null
-    makepkg -si
-    popd > /dev/null
-  fi
-}
-
-install_packages_pacman() {
-  log "INFO" "Installing AR packages via pacman"
-  # shellcheck disable=SC2046
-  paru -S --needed $(cat packages-pacman.lst)
-}
-
-install_packages_paru() {
-  log "INFO" "Installing AUR packages via paru"
-  # shellcheck disable=SC2046
-  paru -S --needed $(cat packages-paru.lst)
-}
-
-install_python() {
-  log "INFO" "Setting up Python and dependencies"
-
-  if command -v >/dev/null 2>&1; then
-    log "INFO" "- uv is already installed (skipping)"
-  else
-    log "INFO" "- installing astral-sh/uv"
-    curl -LsSf https://astral.sh/uv/install.sh | sh
-  fi
-}
-
-setup_nvim() {
-  if ! command -v nvim >/dev/null 2>&1; then
-    log "INFO" "Neovim is not installed (skipping setup)"
-  else
-    log "INFO" "Setting up neovim plugins"
-
-    log "INFO" "- Installing junegunn/vim-plug"
-    sh -c 'curl -fLo "${XDG_DATA_HOME:-$HOME/.local/share}"/nvim/site/autoload/plug.vim --create-dirs \
-         https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim'
-
-    # Run PlugInstall headless
-    nvim --headless +PlugInstall +qall
-  fi
-}
-
-enable_services() {
-  log "INFO" "Enabling services via systemctl"
-  services=("NetworkManager" "bluetooth" "polkit" "earlyoom" "fstrim.timer")
-
-  for svc in "${services[@]}"; do
-    log "INFO" "- enabling $svc"
-    sudo systemctl enable --now "$svc"
-  done
-
-  # The login screen takes over tty1, where this script may be running, so it waits for the reboot.
-  log "INFO" "- enabling greetd"
-  sudo systemctl enable greetd
-}
-
-apply_luks_perf() {
-  log "INFO" "Applying dm-crypt workqueue bypass for LUKS"
-  sudo cryptsetup refresh --perf-no_read_workqueue --perf-no_write_workqueue --allow-discards --persistent luks
-}
-
-# Main installation process
-main() {
-	sanity_checks
-	copy_configs
-	install_paru_git
-	install_packages_pacman
-	install_packages_paru
-	install_python
-	setup_nvim
-	enable_services
-	apply_luks_perf
-
-  log "INFO" "Post install setup is complete"
-  read -p "Would you like to reboot? (y/N) " -n 1 -r
-  echo
-  if [[ ! $REPLY =~ ^[Yy]$ ]]; then
-    log "INFO" "You may run the following you are done"
-    log "INFO" "> reboot"
-    log "INFO" "exiting gracefully..."
-    exit 0
-  fi
-  log "INFO" "rebooting..."
-  reboot
-}
-
-# Run the setup
-main
+# Not "step || die", which would make bash ignore the errors inside the step.
+trap 'warn "The step $step stopped. Fix it, then run: $0 $step"' EXIT
+for step in "${steps[@]}"; do
+	info "Step: $step"
+	"${step}_step"
+done
+trap - EXIT
+info "Done"

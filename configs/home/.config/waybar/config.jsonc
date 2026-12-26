@@ -1,6 +1,5 @@
-// waybar — replaces polybar. Three-section layout so it doesn't huddle on the
-// left of a 5120px 32:9 panel. Native modules replace most polybar internals;
-// only mullvad + updates need the ported custom scripts.
+// Three-section layout so it doesn't huddle on the left of a 5120px 32:9 panel.
+// Native modules where possible, custom scripts for the rest.
 // Icons are Material Design Nerd Font glyphs (U+F0xxx) — the modern v3 range
 // that FiraCode Nerd Font actually ships (old FontAwesome/CJK glyphs = tofu).
 {

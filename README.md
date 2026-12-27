@@ -67,8 +67,9 @@ same paths as on the computer.
 ## The desktop
 
 The desktop runs [river](https://codeberg.org/river/river) with zbspwm, my rewrite
-of bspwm for it. Nothing uses X11, and Xwayland is off. zbspwm is still private, so its
-installation step needs my GitHub account. After changing it, run `./1_post_install.sh zbspwm`.
+of bspwm for it. Nothing uses X11, and Xwayland is off. Screenshots use znip, also mine. Both are
+still private, so their installation steps need my GitHub account. After changing one, run its step,
+such as `./1_post_install.sh zbspwm`.
 
 - `greetd` shows the login screen with `tuigreet`, and starts river. The settings are in
   `/etc/greetd/config.toml`. For an application that needs X11, remove `-no-xwayland` there

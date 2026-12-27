@@ -106,7 +106,6 @@ slurp
 sof-firmware
 sshfs
 strace
-swappy
 swtpm
 tailscale
 terraform

@@ -27,6 +27,8 @@ for ide in PyCharm "JetBrains Rider" WebStorm "IntelliJ IDEA"; do
 done
 bspc rule -a dev.deedles.Trayscale state=floating
 bspc rule -a znip-edit state=floating center=on
+# The video window of Chrome, which has no app id.
+bspc rule -a "*:*:Picture in picture" state=floating
 
 # The monitor forgets its mode when it is turned off and on. This ends when zbspwm restarts.
 bspc subscribe monitor_add | while read -r _; do "$HOME/.config/zbspwm/monitor.sh"; done &

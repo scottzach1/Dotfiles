@@ -1,7 +1,4 @@
--- vim-dadbod (+ UI) — run SQL against a database from inside nvim. For your
--- Supabase Postgres: `:DBUIAddConnection` and paste a connection string, e.g.
---   postgresql://postgres:<pw>@db.<ref>.supabase.co:5432/postgres
--- or set $DATABASE_URL and it appears automatically. `\` runs the query buffer.
+-- Runs SQL. Add a database with :DBUIAddConnection, or set $DATABASE_URL.
 return {
   'kristijanhusak/vim-dadbod-ui',
   dependencies = {

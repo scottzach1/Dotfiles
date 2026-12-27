@@ -95,12 +95,12 @@ coordinates in `~/.config/darkman/config.yaml`. `darkman toggle` switches by han
   hyprlock, GTK and the wallpaper. Ghostty and Chrome follow the system setting themselves
 - `awww` draws the wallpaper. Change the picture on the last line of each script
 
-## Author
-
-Zac Scott
-
 ## Checks
 
 `dev/check.sh` checks the scripts, the settings and the workflows, and looks for secrets in the whole
 history. It downloads its own tools. GitHub runs it for every pull request, and once a week also checks
 that Arch still has every package in the lists.
+
+## Author
+
+Zac Scott

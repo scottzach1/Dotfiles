@@ -1,4 +1,4 @@
-/* Catppuccin Latte (light) — swapped in by darkman -> colors.css */
+/* Bar in Catppuccin Latte. darkman copies this to colors.css for the day. */
 @define-color base     #eff1f5;
 @define-color mantle   #e6e9ef;
 @define-color crust    #dce0e8;

@@ -10,9 +10,8 @@ PATH=$tools:$PATH
 logs=$(mktemp -d)
 trap 'rm -r "$logs"' EXIT
 
-# sxhkdrc starts with #!, but its hotkeys are not shell code.
-shell() { shfmt -f . | grep -v '/sxhkdrc$' | xargs shellcheck -x; }
-format() { shfmt -d ./*.sh dev; }
+shell() { shfmt -f . | xargs shellcheck -x; }
+format() { shfmt -d .; }
 fish_syntax() { git ls-files -z '*.fish' | xargs -0 -n1 fish --no-execute; }
 python() { ruff check .; }
 settings() { python3 dev/settings.py; }

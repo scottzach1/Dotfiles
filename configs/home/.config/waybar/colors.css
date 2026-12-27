@@ -1,4 +1,4 @@
-/* Catppuccin Mocha (dark) — swapped in by darkman -> colors.css */
+/* Bar in Catppuccin Mocha. darkman copies this to colors.css for the night. */
 @define-color base     #1e1e2e;
 @define-color mantle   #181825;
 @define-color crust    #11111b;

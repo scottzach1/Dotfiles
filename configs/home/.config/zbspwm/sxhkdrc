@@ -1,258 +1,187 @@
-#!/bin/bash
-#                 _   _                 _     _
-#   ___  ___ ___ | |_| |_ ______ _  ___| |__ / |
-#  / __|/ __/ _ \| __| __|_  / _` |/ __| '_ \| |
-#  \__ \ (_| (_) | |_| |_ / / (_| | (__| | | | |
-#  |___/\___\___/ \__|\__/___\__,_|\___|_| |_|_|
-#
-#       Zac Scott (github.com/scottzach1)
-#
-# Hotkeys for zbspwm (a copy of ~/.config/sxhkd/sxhkdrc, changed for Wayland)
+# Hotkeys, read by zbspwm in the format of sxhkd. If two hotkeys have the same keys, the first counts.
+# super + alt + r reads this file again.
 
-##==========================================##
-#                         *** Invocation related settings ***                     #
-##=======================================##
+# --- Applications ---
 
-# terminal emulator
+# Terminal
 super + Return
 	ghostty +new-window || ghostty
 
-# program launcher
+# Dropdown terminal
+super + u
+	~/.config/zbspwm/dropdown.sh
+
+# Launcher
 super + @space
 	fuzzel
 
-# emoji keeb
-super + period
-	rofimoji --selector fuzzel --clipboarder wl-copy --typer wtype --action type copy
-
-# window selector
+# Window picker
 super + alt + @space
 	~/.config/zbspwm/windows.sh
 
-# make sxhkd reload its configuration files:
-super + alt + s
-	bspc wm -r
+# Emoji picker
+super + period
+	rofimoji --selector fuzzel --clipboarder wl-copy --typer wtype --action type copy
 
-# relaunch waybar
+# Default browser
+super + b
+	gtk-launch "$(xdg-mime query default x-scheme-handler/https)"
+
+# Default file manager
+super + t
+	gtk-launch "$(xdg-mime query default inode/directory)"
+
+# --- Session ---
+
+# Quit, or read the settings and hotkeys again
+super + alt + {q,r,s}
+	bspc {quit,wm -r,wm -r}
+
+# Restart the bar
 super + alt + p
-	pkill -x waybar; waybar -c ~/.config/zbspwm/waybar.jsonc -s ~/.config/zbspwm/waybar.css
+	pkill -x waybar; waybar
 
-# lockscreen
+# Lock the screen
 super + shift + x
 	pidof hyprlock || hyprlock
 
-# Browser
-super + b
-	google-chrome-stable
+# --- Windows ---
 
-# PyCharm
-super + p
-	pycharm
-
-# WebStorm
-super + w
-	webstorm
-
-# Thunar
-super + t
-	thunar
-
-##==========================================##
-#                         *** Bspwm related hotkeys ***                           #
-##=======================================##
-
-# quit/restart bspwm
-super + alt + {q,r}
-	bspc {quit,wm -r}
-
-# close and kill
+# Close, or with shift kill
 super + {_,shift + }q
 	bspc node -{c,k}
 
 super + {_,shift + }Delete
 	bspc node -{c,k}
 
-# alternate between the tiled and monocle layout
-super + m
-	bspc desktop -l next
+# Pseudo-tiled, floating or fullscreen, and tiled when pressed again
+super + {shift + t,s,f}
+	if ! bspc node -t {pseudo_tiled,floating,fullscreen}; bspc node -t tiled; end;
 
-# send the newest marked node to the newest preselected node
-super + y
-	bspc node newest.marked.local -n newest.!automatic.local
-
-# swap the current node and the biggest node
-super + g
-	bspc node -s biggest
-
-# Increase/decrease window gap on focused desktop
-super + ctrl + bracket{left,right}
-	bspc config -d focused window_gap $((`bspc config -d focused window_gap` {-,+} 5 ))
-
-# Circulate leaves of the tree
-super + {_,shift + }c
-	bspc node @/ --circulate {forward,backward}
-
-# Rotate entire tree
-super + {_,shift + }r
-	bspc node @/ --rotate {90,-90}
-
-# Rotate window with parent
-super + {_,ctrl + }r
-	bspc node @parent --rotate {90,-90}
-
-## Restore entire tree (Anti balance)
-#super + {_,shift + }b
-#	bspc node @/ --{balance,equalize}
-#
-## Restore entire tree (Anti balance)
-#super + {_,shift + }Insert
-#	bspc node @/ --{balance,equalize}
-
-# balance, with this window twice as large
-super + shift + Insert
-	bspc node --emphasis 2
-
-super + Insert
-	bspc node @/ --balance
-
-##==========================================##
-#                         *** Bspwm state & flags settings ***                    #
-##=======================================##
-
-# set the window state
-super + {t,shift + t,s,f}
-	if ! bspc node -t {tiled,pseudo_tiled,floating,fullscreen}; bspc node -t tiled; end;
-
-# set the node flags
+# Marked, locked, sticky or private
 super + ctrl + {m,x,y,z}
 	bspc node -g {marked,locked,sticky,private}
 
-##==========================================##
-#                         *** Bspwm focus & swap settings  ***                     #
-##=======================================##
+# Send the newest marked window to the newest preselected space
+super + y
+	bspc node newest.marked.local -n newest.!automatic.local
 
-# focus the node in the given direction
+# Swap with the biggest window
+super + g
+	bspc node -s biggest
+
+# --- Layout ---
+
+# Switch between tiled and monocle
+super + m
+	bspc desktop -l next
+
+# Move every window to the next or previous place
+super + {_,shift + }c
+	bspc node @/ --circulate {forward,backward}
+
+# Rotate the whole desktop
+super + {_,shift + }r
+	bspc node @/ --rotate {90,-90}
+
+# Rotate the window with its neighbour
+super + ctrl + r
+	bspc node @parent --rotate -90
+
+# Balance, or with shift make this window twice as large
+super + {_,shift + }Insert
+	bspc node {@/ --balance,--emphasis 2}
+
+# Shrink or grow the gap between windows
+super + ctrl + bracket{left,right}
+	bspc config -d focused window_gap $((`bspc config -d focused window_gap` {-,+} 5 ))
+
+# --- Focus and move ---
+
+# Focus the window in a direction, or with shift swap with it
 super + {_,shift + }{j,k,l,semicolon}
 	bspc node -{f,s} {west,south,north,east}
 
 super + {Left,Down,Up,Right}
 	bspc node -f {west,south,north,east}
 
+# The arrows also move a window to the next monitor
 super + shift + {Left,Down,Up,Right}
 	sh -c 'bspc node -s "$1" --follow || bspc node -m "$1" --follow' _ {west,south,north,east}
 
-# also select the node in the given direction
+# Focus the group of windows in a direction
 super + ctrl + alt + {j,k,l,semicolon}
 	bspc node -f @{west,south,north,east}
 
 super + ctrl + alt + {Left,Down,Up,Right}
 	bspc node -f @{west,south,north,east}
 
-# focus the node for the given path jump
-#super + {p,b,comma,period}
-#	bspc node -f @{parent,brother,first,second}
+# Focus the last window or desktop
+super + {grave,Tab}
+	bspc {node,desktop} -f last
 
-# focus the next/previous node in the current desktop
-#super + {_,shift + }c
-#	bspc node -f {next,prev}.local
+# Go back or forward through the focused windows
+super + {o,i}
+	bspc wm -h off; \
+	bspc node {older,newer} -f; \
+	bspc wm -h on
 
-# focus the next/previous desktop in the current monitor
+# --- Desktops ---
+
+# Previous or next desktop
 super + bracket{left,right}
 	bspc desktop -f {prev,next}.local
 
 super + {Prior,Next}
 	bspc desktop -f {prev,next}.local
 
-# focus the last node/desktop
-super + {grave,Tab}
-	bspc {node,desktop} -f last
-
-# focus the older or newer node in the focus history
-super + {o,i}
-	bspc wm -h off; \
-	bspc node {older,newer} -f; \
-	bspc wm -h on
-
-# focus or send to the given desktop
-super + {_,shift + }{1-9,0}
-	bspc {desktop -f,node -d} '^{1-9,10}'
-
+# Send the window to the next or previous desktop
 super + shift + {Next,Prior}
 	bspc node -d {next,prev}
 
-##==========================================##
-#                         *** Bspwm preselect settings ***                        #
-##=======================================##
+# Go to a desktop, or with shift send the window there
+super + {_,shift + }{1-9,0}
+	bspc {desktop -f,node -d} '^{1-9,10}'
 
-# preselect the direction
+# --- Preselect the place of the next window ---
+
+# Direction
 super + ctrl + {j,k,l,semicolon}
 	bspc node -p {west,south,north,east}
 
 super + ctrl + {Left,Down,Up,Right}
 	bspc node -p {west,south,north,east}
 
-# preselect the ratio
+# Ratio
 super + ctrl + {1-9}
 	bspc node -o 0.{1-9}
 
-# cancel the preselection for the focused node
+# Cancel, for the window or with shift for the whole desktop
 super + ctrl + space
 	bspc node -p cancel
 
-# cancel the preselection for the focused desktop
 super + ctrl + shift + space
 	bspc query -N -d | xargs -I id -n 1 bspc node id -p cancel
 
-##==========================================##
-#                         *** Bspwm move & resize settings ***                    #
-##=======================================##
+# --- Resize ---
 
-# expand a window by moving one of its side outward
+# Grow the window on one side
 super + alt + {j,k,l,semicolon}
 	bspc node -z {left -20 0,bottom 0 20,top 0 -20,right 20 0}
 
 super + alt + {Left,Down,Up,Right}
 	bspc node -z {left -20 0,bottom 0 20,top 0 -20,right 20 0}
 
-# contract a window by moving one of its side inward
+# Shrink it on the opposite side
 super + alt + shift + {j,k,l,semicolon}
 	bspc node -z {right -20 0,top 0 20,bottom 0 -20,left 20 0}
 
 super + alt + shift + {Left,Down,Up,Right}
 	bspc node -z {right -20 0,top 0 20,bottom 0 -20,left 20 0}
 
-# move a floating window
-#super + {Left,Down,Up,Right}
-#	bspc node -v {-20 0,0 20,0 -20,20 0}
+# --- Tabs ---
 
-##==========================================##
-#                         *** Application binding settings ***                    #
-##=======================================##
-
-# screenshot of the window you click, or the part you drag over
-super + shift + s
-	znip select
-
-# screenshot of the focused window, or with ctrl of the one you click
-super + {_,ctrl + }Print
-	znip window {_,--pick}
-
-# screenshot of the whole monitor
-Print
-	znip screen
-
-##==========================================##
-#                         *** Scratchpad related settings ***                     #
-##=======================================##
-
-super + u
-	~/.config/zbspwm/dropdown.sh
-
-##==========================================##
-#                         *** Tabbed binding settings ***                         #
-##=======================================##
-
-# Put the focused window in the tabs of the one in the given direction
+# Put the window in the tabs of the one in a direction
 super + z; {Left,Down,Up,Right}
 	bspc node --tab {west,south,north,east}
 
@@ -260,35 +189,31 @@ super + z; {Left,Down,Up,Right}
 super + z; r
 	bspc node --untab
 
-# Go to the next or previous tab
+# Next or previous tab
 super + {_,shift + }n
 	bspc node -f {next,prev}.same_tabs.window
 
-##==========================================##
-#                      *** Multimedia key binding settings ***                    #
-##=======================================##
+# --- Screenshots ---
 
-# Screen brightness controls
-XF86MonBrightnessUp
-	brightnessctl set 5%+
-XF86MonBrightnessDown
-	brightnessctl set 5%-
+# The window you click, or the part you drag over
+super + shift + s
+	znip select
 
-# Audio volume cnotrols (pulseaudio)
-XF86AudioRaiseVolume
-	amixer set Master 5%+
-	# pactl set-sink-volume @DEFAULT_SINK@ +1000
-XF86AudioLowerVolume
-	amixer set Master 5%-
-	# pactl set-sink-volume @DEFAULT_SINK@ -1000
-XF86AudioMute
-	amixer set Master toggle
-	# pactl set-sink-mute @DEFAULT_SINK@ toggle
+# The focused window, or with ctrl the one you click
+super + {_,ctrl + }Print
+	znip window {_,--pick}
 
-# Media Control (playerctl)
-XF86AudioPlay
-	playerctl play-pause
-XF86AudioNext
-	playerctl next
-XF86AudioPrev
-	playerctl previous
+# The whole monitor
+Print
+	znip screen
+
+# --- Media keys ---
+
+XF86MonBrightness{Up,Down}
+	brightnessctl set 5%{+,-}
+
+XF86Audio{RaiseVolume,LowerVolume,Mute}
+	amixer set Master {5%+,5%-,toggle}
+
+XF86Audio{Play,Next,Prev}
+	playerctl {play-pause,next,previous}

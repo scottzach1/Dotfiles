@@ -28,9 +28,9 @@ BEGIN {
     if (busy > 100) busy = 100
     rmb = (rsec - rs) * 512 / 1e6 / dt; wmb = (wsec - ws) * 512 / 1e6 / dt
     class = busy >= 90 ? "critical" : busy >= 60 ? "warning" : "normal"
-    # The numbers have a fixed width, so that the modules next to it stay in place.
-    printf "{\"text\": \"󰋊 %3d%% %6.1f MB/s\", \"class\": \"%s\", \"tooltip\": \"<b>%s</b>  %d%% busy\\nRead   %.1f MB/s  %d IOPS\\nWrite  %.1f MB/s  %d IOPS\"}\n", \
-      busy, rmb + wmb, class, disk, busy, rmb, (reads - r) / dt, wmb, (writes - w) / dt
+    mb = rmb + wmb
+    printf "{\"text\": \"󰋊 %d%% %sM\", \"class\": \"%s\", \"tooltip\": \"<b>%s</b>  %d%% busy\\nRead   %.1f MB/s  %d IOPS\\nWrite  %.1f MB/s  %d IOPS\"}\n", \
+      busy, sprintf(mb < 9.95 ? "%.1f" : "%.0f", mb), class, disk, busy, rmb, (reads - r) / dt, wmb, (writes - w) / dt
     fflush()
   }
 }'

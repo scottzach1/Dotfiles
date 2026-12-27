@@ -94,7 +94,7 @@ build() {
 }
 
 zbspwm_step() { build zbspwm zbspwm bspc; }
-znip_step() { build znip znip; }
+znip_step() { build znip znip znip-edit; }
 
 nvim_step() {
 	[[ -f $HOME/.config/nvim/lazy-lock.json ]] || return 0

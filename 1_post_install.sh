@@ -16,7 +16,7 @@ usage() {
 		  configs   Copy configs/ to ~ and /. Changed files are backed up first
 		  zbspwm    Build the window manager
 		  znip      Build the screenshot tool
-		  zgreeter  Build the login screen from its private repository
+		  zgreeter  Build the login screen
 		  nvim      Install the plugins of Neovim
 		  services  Enable the services and the login screen
 		  disk      Faster encryption on an SSD
@@ -99,12 +99,7 @@ build() {
 	local name=$1 dir=$HOME/Projects/$1
 	if [[ ! -d $dir ]]; then
 		run mkdir -p "$HOME/Projects"
-		if [[ $name == zgreeter ]]; then # Still private
-			gh auth status >/dev/null 2>&1 || run gh auth login
-			run gh repo clone "scottzach1/$name" "$dir"
-		else
-			run git clone "https://github.com/scottzach1/$name.git" "$dir"
-		fi
+		run git clone "https://github.com/scottzach1/$name.git" "$dir"
 	fi
 	[[ -n $DRY_RUN ]] || rustup default >/dev/null 2>&1 || rustup default stable
 	run env -C "$dir" cargo build --release --locked

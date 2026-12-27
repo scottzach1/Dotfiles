@@ -10,16 +10,16 @@ work=$(mktemp -d "${XDG_CACHE_HOME:-$HOME/.cache}/demo.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 home=$work/home
 mkdir -p "$home/.local/bin" "$work/out"
-cp -r configs/home/. "$home"
-cp ~/.local/bin/{zbspwm,bspc} "$home/.local/bin"
+cp -R configs/home/. "$home"
+cp "$(command -v zbspwm)" "$(command -v bspc)" "$home/.local/bin"
 # The plugins, and something to look at.
-cp -r ~/.local/share/nvim "$home/.local/share/nvim"
+cp -R ~/.local/share/nvim "$home/.local/share/nvim"
 git clone -q --depth 30 https://github.com/scottzach1/zbspwm.git "$home/zbspwm"
 
 config=$home/.config
 # No network name or address, and nothing that belongs to a real session.
 sed -i 's/"format-\(wifi\|ethernet\|disconnected\)": "[^"]*"/"format-\1": "󰖩 online"/' "$config/waybar/config.jsonc"
-sed -i -E '/^\t(hypridle|"\$HOME.*keep-awake|\/usr\/lib\/polkit|nm-applet|blueman-applet|mako) ?/d; /^\t\(sleep 2; /d; /^\t\($/,/^\t\) &$/d' \
+sed -i -E '/^\t(hypridle|.*keep-awake|\/usr\/lib\/polkit|nm-applet|blueman-applet|mako) ?/d; /^\t\(sleep 2; /d; /^\t\($/,/^\t\) &$/d' \
 	"$config/zbspwm/bspwmrc"
 # A little slower than usual, or it would be over within two pictures.
 sed -i 's/animation_duration .*/animation_duration 200/' "$config/zbspwm/bspwmrc"

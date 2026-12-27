@@ -1,5 +1,4 @@
--- conform.nvim — format-on-save, per-language. Prefers dedicated formatters and
--- falls back to the LSP formatter when none is configured/installed.
+-- Formats a file when it is saved. Languages that are not listed use their language server.
 return {
   'stevearc/conform.nvim',
   event = { 'BufWritePre' },
@@ -11,8 +10,6 @@ return {
     formatters_by_ft = {
       lua = { 'stylua' },
       python = { 'ruff_organize_imports', 'ruff_format' },
-      -- Web: matches the repo's Biome setup (biome.json). conform uses a local
-      -- node_modules/.bin/biome if present, else a global one.
       javascript = { 'biome' },
       typescript = { 'biome' },
       javascriptreact = { 'biome' },
@@ -20,10 +17,8 @@ return {
       json = { 'biome' },
       jsonc = { 'biome' },
       css = { 'biome' },
-      -- C#: csharpier (dotnet global tool)
       cs = { 'csharpier' },
     },
-    -- SQL/others with no formatter here fall back to the LSP formatter.
     default_format_opts = { lsp_format = 'fallback' },
     format_on_save = { timeout_ms = 2500, lsp_format = 'fallback' },
   },

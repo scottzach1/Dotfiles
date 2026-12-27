@@ -1,15 +1,11 @@
-// Three-section layout so it doesn't huddle on the left of a 5120px 32:9 panel.
-// Native modules where possible, custom scripts for the rest.
-// Icons are Material Design Nerd Font glyphs (U+F0xxx) — the modern v3 range
-// that FiraCode Nerd Font actually ships (old FontAwesome/CJK glyphs = tofu).
+// The bar. Its colours are in style.css, and the icons come from FiraCode Nerd Font.
 {
     "layer": "top",
     "position": "top",
     "height": 32,
     "spacing": 0,
 
-    "modules-left": ["hyprland/workspaces", "hyprland/submap"],
-    "modules-center": ["hyprland/window"],
+    "modules-left": ["group/desktops", "custom/layout"],
     "modules-right": [
         "custom/llm-claude",
         "custom/llm-antigravity",
@@ -27,23 +23,109 @@
         "clock"
     ],
 
-    "hyprland/workspaces": {
-        "format": "{icon}",
-        "on-click": "activate",
-        "format-icons": {
-            "1": "I", "2": "II", "3": "III", "4": "IV",
-            "5": "V", "6": "VI", "7": "VII", "8": "VIII",
-            "9": "IX", "10": "X"
-        }
+    "group/desktops": {
+        "orientation": "inherit",
+        "modules": ["custom/desktop-1", "custom/desktop-2", "custom/desktop-3", "custom/desktop-4", "custom/desktop-5", "custom/desktop-6", "custom/desktop-7", "custom/desktop-8"],
+        "on-scroll-up": "bspc desktop -f prev.local",
+        "on-scroll-down": "bspc desktop -f next.local"
     },
 
-    "hyprland/window": {
-        "max-length": 80,
-        "separate-outputs": true
+    "custom/layout": {
+        "exec": "~/.config/zbspwm/desktops.sh layout",
+        "return-type": "json",
+        "restart-interval": 1,
+        "tooltip": false
     },
 
-    // LLM usage limits (percent used). Hover: details, click: refresh now.
-    // Hidden when the CLI is missing or signed out.
+    // Web
+    "custom/desktop-1": {
+        "exec": "~/.config/zbspwm/desktops.sh I '&#xf14e;'",
+        "return-type": "json",
+        "restart-interval": 1,
+        "tooltip": false,
+        "on-click": "bspc desktop -f I",
+        "on-scroll-up": "bspc desktop -f prev.local",
+        "on-scroll-down": "bspc desktop -f next.local"
+    },
+
+    // Terminal
+    "custom/desktop-2": {
+        "exec": "~/.config/zbspwm/desktops.sh II '&#xf120;'",
+        "return-type": "json",
+        "restart-interval": 1,
+        "tooltip": false,
+        "on-click": "bspc desktop -f II",
+        "on-scroll-up": "bspc desktop -f prev.local",
+        "on-scroll-down": "bspc desktop -f next.local"
+    },
+
+    // Code
+    "custom/desktop-3": {
+        "exec": "~/.config/zbspwm/desktops.sh III '&#xf121;'",
+        "return-type": "json",
+        "restart-interval": 1,
+        "tooltip": false,
+        "on-click": "bspc desktop -f III",
+        "on-scroll-up": "bspc desktop -f prev.local",
+        "on-scroll-down": "bspc desktop -f next.local"
+    },
+
+    // Git
+    "custom/desktop-4": {
+        "exec": "~/.config/zbspwm/desktops.sh IV '&#xf126;'",
+        "return-type": "json",
+        "restart-interval": 1,
+        "tooltip": false,
+        "on-click": "bspc desktop -f IV",
+        "on-scroll-up": "bspc desktop -f prev.local",
+        "on-scroll-down": "bspc desktop -f next.local"
+    },
+
+    // Media
+    "custom/desktop-5": {
+        "exec": "~/.config/zbspwm/desktops.sh V '&#xf144;'",
+        "return-type": "json",
+        "restart-interval": 1,
+        "tooltip": false,
+        "on-click": "bspc desktop -f V",
+        "on-scroll-up": "bspc desktop -f prev.local",
+        "on-scroll-down": "bspc desktop -f next.local"
+    },
+
+    // Download
+    "custom/desktop-6": {
+        "exec": "~/.config/zbspwm/desktops.sh VI '&#xf019;'",
+        "return-type": "json",
+        "restart-interval": 1,
+        "tooltip": false,
+        "on-click": "bspc desktop -f VI",
+        "on-scroll-up": "bspc desktop -f prev.local",
+        "on-scroll-down": "bspc desktop -f next.local"
+    },
+
+    // Chat
+    "custom/desktop-7": {
+        "exec": "~/.config/zbspwm/desktops.sh VII '&#xf086;'",
+        "return-type": "json",
+        "restart-interval": 1,
+        "tooltip": false,
+        "on-click": "bspc desktop -f VII",
+        "on-scroll-up": "bspc desktop -f prev.local",
+        "on-scroll-down": "bspc desktop -f next.local"
+    },
+
+    // Music
+    "custom/desktop-8": {
+        "exec": "~/.config/zbspwm/desktops.sh VIII '&#xf025;'",
+        "return-type": "json",
+        "restart-interval": 1,
+        "tooltip": false,
+        "on-click": "bspc desktop -f VIII",
+        "on-scroll-up": "bspc desktop -f prev.local",
+        "on-scroll-down": "bspc desktop -f next.local"
+    },
+
+    // How much of the limits of each LLM is used. Click to refresh. Hidden when signed out.
     "custom/llm-claude": {
         "exec": "~/.config/waybar/scripts/llm-usage.py claude",
         "return-type": "json",
@@ -71,7 +153,6 @@
         "on-click": "ghostty -e paru -Syu"
     },
 
-    // Hover: devices, click: open Trayscale
     "custom/tailscale": {
         "exec": "~/.config/waybar/scripts/tailscale.sh",
         "return-type": "json",

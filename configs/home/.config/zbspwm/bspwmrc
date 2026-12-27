@@ -1,4 +1,5 @@
 #!/bin/sh
+# Settings, rules and programs of the desktop. zbspwm runs this when it starts.
 # $1 is 0 at login, 3 after `bspc wm -r` and 1 after a crash.
 
 bspc monitor -d I II III IV V VI VII VIII
@@ -35,7 +36,7 @@ if [ "$1" = 0 ]; then
 	ghostty --gtk-single-instance=true --initial-window=false --quit-after-last-window-closed=false \
 		--window-inherit-working-directory=false &
 	ghostty --class=scratchpad.dropdown --window-decoration=none --window-width=115 --window-height=46 &
-	waybar -c "$HOME/.config/zbspwm/waybar.jsonc" -s "$HOME/.config/zbspwm/waybar.css" &
+	waybar &
 	mako &
 	awww-daemon &
 	hypridle -c "$HOME/.config/zbspwm/hypridle.conf" &
@@ -45,5 +46,8 @@ if [ "$1" = 0 ]; then
 	nm-applet --indicator &
 	blueman-applet &
 	# Sets the light or dark theme. The restart gives it the environment of this session.
-	(sleep 2; systemctl --user restart darkman.service) &
+	(
+		sleep 2
+		systemctl --user restart darkman.service
+	) &
 fi

@@ -3,10 +3,14 @@
 My Arch Linux desktop: river and zbspwm on Wayland, with Waybar, Ghostty, fish and Neovim.
 It switches between Catppuccin Latte and Mocha with the sun.
 
-![Dark desktop](screenshots/desktop-dark.webp)
+![Terminals open and tile, the launcher finds Firefox, and the whole desktop changes from dark to light and back](screenshots/demo.webp)
 
 <details>
 <summary>More screenshots</summary>
+
+**Dark**
+
+![Dark desktop](screenshots/desktop-dark.webp)
 
 **Light**
 
@@ -103,6 +107,8 @@ coordinates in `~/.config/darkman/config.yaml`. `darkman toggle` switches by han
 `dev/check.sh` checks the scripts, the settings and the workflows, and looks for secrets in the whole
 history. It downloads its own tools. GitHub runs it for every pull request, and once a week also checks
 that Arch still has every package in the lists.
+
+`dev/demo/record.sh` records the animation at the top, in a hidden session with an empty home folder.
 
 ## Author
 

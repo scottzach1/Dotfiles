@@ -1,7 +1,6 @@
--- Modern native Neovim config (0.12+). This is the default config (plain `nvim`).
--- Old vim-plug config backed up at ~/.config/nvim-old (and ~/.local/{share,state}/nvim-old).
+-- Neovim 0.12 or newer. Options, keys and plugins are in lua/.
 
--- Leader MUST be set before lazy.nvim loads, so plugin `keys` specs bind correctly.
+-- Before the plugins, because their keys use it.
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 

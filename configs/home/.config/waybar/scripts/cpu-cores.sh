@@ -1,13 +1,11 @@
 #!/bin/sh
-# Per-core CPU load sparkline for waybar.
-# Emits one block glyph per logical core, scaled by that core's utilisation
-# since the previous call. The previous /proc/stat snapshot is cached so we
-# never block-sleep; waybar's `interval` provides the sampling window.
+# Load of each CPU core for Waybar, as one block per core. It measures since the previous
+# run, whose numbers it keeps in a file.
 cache="${XDG_RUNTIME_DIR:-/tmp}/waybar-cpu-cores.$(id -u)"
 
 awk -v cache="$cache" '
 BEGIN {
-  n = split("▁ ▂ ▃ ▄ ▅ ▆ ▇ █", bar, " ")     # split handles multibyte glyphs as whole fields
+  n = split("▁ ▂ ▃ ▄ ▅ ▆ ▇ █", bar, " ")
   while ((getline line < cache) > 0) {
     split(line, f, " "); pt[f[1]] = f[2]; pi[f[1]] = f[3]
   }
@@ -17,7 +15,7 @@ BEGIN {
   core = $1
   total = 0
   for (i = 2; i <= NF; i++) total += $i
-  idle = $5 + $6                               # idle + iowait
+  idle = $5 + $6 # And waiting for the disk
   dt = total - pt[core]; di = idle - pi[core]
   u = (dt > 0) ? 1 - di / dt : 0
   if (u < 0) u = 0; else if (u > 1) u = 1

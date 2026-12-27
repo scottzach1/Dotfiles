@@ -1,4 +1,4 @@
-/* waybar — Catppuccin. Palette lives in colors.css, swapped day/night by darkman. */
+/* The look of the bar. darkman swaps the colours in colors.css. */
 @import url("colors.css");
 
 * {
@@ -13,28 +13,27 @@ window#waybar {
     border-bottom: 2px solid @mauve;
 }
 
-/* --- workspaces (left) --- */
-#workspaces { margin-left: 4px; }
-#workspaces button {
-    padding: 0 8px;
-    margin: 4px 1px;
-    border-radius: 6px;
-    color: @overlay;
-    background: transparent;
+/* Desktops */
+#desktops { margin-left: 5px; }
+#custom-desktop-1,
+#custom-desktop-2,
+#custom-desktop-3,
+#custom-desktop-4,
+#custom-desktop-5,
+#custom-desktop-6,
+#custom-desktop-7,
+#custom-desktop-8 {
+    margin: 4px 0;
+    padding: 0 14px 0 10px; /* the icons are wider than their cell */
+    border-radius: 8px;
+    color: @overlay; /* empty */
 }
-#workspaces button.active {
-    color: @base;
-    background: @mauve;
-}
-#workspaces button.urgent {
-    color: @base;
-    background: @red;
-}
+#desktops .occupied { color: @text; }
+#desktops .focused { background: @surface0; color: @mauve; }
+#desktops .urgent { background: @red; color: @base; }
+#custom-layout { margin-left: 8px; color: @subtext; }
 
-#submap { color: @peach; margin: 0 6px; }
-#window { color: @subtext; }
-
-/* --- right-side modules: rounded "pill" with gaps so they don't run together --- */
+/* Modules on the right */
 #custom-llm-claude, #custom-llm-antigravity, #custom-llm-openai,
 #custom-updates, #custom-tailscale, #network, #pulseaudio,
 #disk, #memory, #custom-cpucores, #cpu, #temperature, #clock {
@@ -43,11 +42,9 @@ window#waybar {
     border-radius: 8px;
 }
 
-/* per-core load sparkline — sits just before the CPU% pill, same mauve */
 #custom-cpucores { background: @mauve; color: @base; padding: 0 8px; }
 #tray { margin: 4px 3px; padding: 0 8px; }
 
-/* per-module colour (Catppuccin) */
 #custom-llm-claude, #custom-llm-antigravity, #custom-llm-openai { background: @surface0; color: @text; }
 #custom-updates { background: @yellow;   color: @base; }
 #custom-tailscale.connected    { background: @green;  color: @base; }
@@ -61,16 +58,15 @@ window#waybar {
 #memory       { background: @teal;     color: @base; }
 #clock        { background: @surface0; color: @text; }
 
-/* CPU: colour follows load thresholds (states in config.jsonc) */
+/* The states of the CPU are in config.jsonc. */
 #cpu            { background: @mauve;  color: @base; }
 #cpu.warning    { background: @yellow; color: @base; }
 #cpu.critical   { background: @red;    color: @base; }
 
-/* Temperature: normal subtle, critical red */
 #temperature          { background: @surface0; color: @text; }
 #temperature.critical { background: @red;       color: @base; }
 
-/* Tooltips: without this they keep the GTK theme's own background */
+/* Without this, tooltips keep the background of the GTK theme. */
 tooltip {
     background: @base;
     border: 1px solid @overlay;

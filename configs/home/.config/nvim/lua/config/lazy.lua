@@ -1,4 +1,4 @@
--- Bootstrap lazy.nvim (clones itself on first launch), then load lua/plugins/*.
+-- Installs the plugin manager, lazy.nvim, at the first start, and loads lua/plugins.
 local lazypath = vim.fn.stdpath('data') .. '/lazy/lazy.nvim'
 if not (vim.uv or vim.loop).fs_stat(lazypath) then
   local out = vim.fn.system({
@@ -18,9 +18,9 @@ vim.opt.rtp:prepend(lazypath)
 
 require('lazy').setup({
   spec = { { import = 'plugins' } },
-  -- Fall back to dracula while plugins install on first run
+  -- For the first start, while the plugins install
   install = { colorscheme = { 'dracula', 'habamax' } },
-  -- You pin versions via lazy-lock.json + :Lazy update, not auto-updates
+  -- lazy-lock.json has the versions. :Lazy update changes them
   checker = { enabled = false },
   change_detection = { notify = false },
 })

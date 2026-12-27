@@ -1,7 +1,5 @@
 -- Follows the light/dark setting of the terminal: Catppuccin Latte by day, Dracula by night.
 return {
-  -- Actively maintained Lua port with first-class treesitter highlighting, unlike the old
-  -- vimscript dracula/vim.
   { 'Mofiqul/dracula.nvim', lazy = true },
   {
     'catppuccin/nvim',

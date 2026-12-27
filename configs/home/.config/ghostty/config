@@ -1,14 +1,10 @@
-# ghostty — default terminal, and the dropdown scratchpad.
-# Follows the desktop light/dark preference (which darkman flips via the
-# freedesktop appearance portal) automatically. Names must match
-# `ghostty +list-themes` exactly (title case + spaces).
+# Terminal. It follows the light or dark setting of the desktop by itself.
 theme = light:Catppuccin Latte,dark:Catppuccin Mocha
 font-family = FiraCode Nerd Font
 font-size = 11
 background-opacity = 0.95
 window-padding-x = 8
 window-padding-y = 8
-# No title bar (tabs still work: ctrl+shift+t).
 window-decoration = none
 cursor-style = block
 confirm-close-surface = false

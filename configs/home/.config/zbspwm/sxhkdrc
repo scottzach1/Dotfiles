@@ -41,21 +41,13 @@ super + alt + p
 super + shift + x
 	pidof hyprlock || hyprlock
 
-# Browser
+# Default browser
 super + b
-	google-chrome-stable
+	gtk-launch "$(xdg-mime query default x-scheme-handler/https)"
 
-# PyCharm
-super + p
-	pycharm
-
-# WebStorm
-super + w
-	webstorm
-
-# Thunar
+# Default file manager
 super + t
-	thunar
+	gtk-launch "$(xdg-mime query default inode/directory)"
 
 ##==========================================##
 #                         *** Bspwm related hotkeys ***                           #

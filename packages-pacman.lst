@@ -52,6 +52,7 @@ imagemagick
 inkscape
 jq
 libldac
+libnotify
 libvirt
 lshw
 lsof

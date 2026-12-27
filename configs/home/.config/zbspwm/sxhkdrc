@@ -43,7 +43,7 @@ super + alt + p
 
 # Lock the screen
 super + shift + x
-	pidof hyprlock || hyprlock
+	timeout 1 ztt cancel; pidof hyprlock || hyprlock
 
 # --- Windows ---
 
@@ -206,6 +206,18 @@ super + {_,ctrl + }Print
 # The whole monitor
 Print
 	znip screen
+
+# --- Dictation ---
+
+# Dictate while held
+ctrl + space
+	ztt start
+ctrl + @space
+	ztt stop
+
+# Choose an earlier dictation: Enter types it, Alt+1 copies it
+super + v
+	ztt pick
 
 # --- Media keys ---
 

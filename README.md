@@ -71,10 +71,11 @@ same paths as on the computer.
 The desktop runs [river](https://codeberg.org/river/river) with
 [zbspwm](https://github.com/scottzach1/zbspwm), my rewrite of bspwm for it. Nothing uses X11, and
 Xwayland is off. Screenshots use [znip](https://github.com/scottzach1/znip) and the login screen is
-[zgreeter](https://github.com/scottzach1/zgreeter), also mine. All three
+[zgreeter](https://github.com/scottzach1/zgreeter), also mine. Dictation uses
+[ztt](https://github.com/scottzach1/ztt): hold `ctrl + space` and talk. All four
 come as packages from their releases on GitHub, and so does vetaur. pacman does not update them:
-run their step again, such as `./1_post_install.sh zbspwm`. To test your own build of zbspwm or
-znip, put it in `~/.local/bin`, which comes first.
+run their step again, such as `./1_post_install.sh zbspwm`. To test your own build of zbspwm,
+znip or ztt, put it in `~/.local/bin`, which comes first.
 
 - `greetd` shows the login screen, zgreeter, and starts river. The settings are in
   `/etc/greetd/zgreeter.toml`. For another screen, change `mode` there. For an application that

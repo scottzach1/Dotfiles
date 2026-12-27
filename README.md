@@ -68,10 +68,11 @@ same paths as on the computer.
 
 ## The desktop
 
-The desktop runs [river](https://codeberg.org/river/river) with zbspwm, my rewrite
-of bspwm for it. Nothing uses X11, and Xwayland is off. Screenshots use znip and the
-login screen is zgreeter, also mine. All three are still private, so their installation steps need my
-GitHub account. After changing one, run its step, such as `./1_post_install.sh zbspwm`.
+The desktop runs [river](https://codeberg.org/river/river) with
+[zbspwm](https://github.com/scottzach1/zbspwm), my rewrite of bspwm for it. Nothing uses X11, and
+Xwayland is off. Screenshots use [znip](https://github.com/scottzach1/znip) and the login screen is
+zgreeter, also mine. zgreeter is still private, so its installation step needs my GitHub account. All
+three are built in `~/Projects`. After changing one, run its step, such as `./1_post_install.sh zbspwm`.
 
 - `greetd` shows the login screen, zgreeter, and starts river. The settings are in
   `/etc/greetd/zgreeter.toml`. For an application that needs X11, remove `-no-xwayland` there

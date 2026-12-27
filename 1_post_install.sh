@@ -14,8 +14,8 @@ usage() {
 		  packages  Install paru and the packages in packages-*.lst
 		  vetaur    Install the check of AUR packages, which paru runs before each build
 		  configs   Copy configs/ to ~ and /. Changed files are backed up first
-		  zbspwm    Build the window manager from its private repository
-		  znip      Build the screenshot tool from its private repository
+		  zbspwm    Build the window manager
+		  znip      Build the screenshot tool
 		  zgreeter  Build the login screen from its private repository
 		  nvim      Install the plugins of Neovim
 		  services  Enable the services and the login screen
@@ -94,13 +94,17 @@ configs_step() {
 	fi
 }
 
-# build NAME: builds a private Rust project in ~/Projects.
+# build NAME: builds one of my Rust projects in ~/Projects.
 build() {
 	local name=$1 dir=$HOME/Projects/$1
 	if [[ ! -d $dir ]]; then
 		run mkdir -p "$HOME/Projects"
-		gh auth status >/dev/null 2>&1 || run gh auth login
-		run gh repo clone "scottzach1/$name" "$dir"
+		if [[ $name == zgreeter ]]; then # Still private
+			gh auth status >/dev/null 2>&1 || run gh auth login
+			run gh repo clone "scottzach1/$name" "$dir"
+		else
+			run git clone "https://github.com/scottzach1/$name.git" "$dir"
+		fi
 	fi
 	[[ -n $DRY_RUN ]] || rustup default >/dev/null 2>&1 || rustup default stable
 	run env -C "$dir" cargo build --release --locked

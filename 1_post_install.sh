@@ -3,7 +3,7 @@
 cd "$(dirname "$0")" || exit
 source ./lib.sh
 
-STEPS=(packages configs zbspwm nvim services disk)
+STEPS=(packages configs zbspwm znip nvim services disk)
 DRY_RUN=
 
 usage() {
@@ -14,6 +14,7 @@ usage() {
 		  packages  Install paru and the packages in packages-*.lst
 		  configs   Copy configs/ to ~ and /. Changed files are backed up first
 		  zbspwm    Build the window manager from its private repository
+		  znip      Build the screenshot tool from its private repository
 		  nvim      Install the plugins of Neovim
 		  services  Enable the services and the login screen
 		  disk      Faster encryption on an SSD
@@ -78,23 +79,26 @@ configs_step() {
 	fi
 }
 
-zbspwm_step() {
-	local dir=$HOME/Projects/zbspwm
+# build NAME PROGRAM...: builds a private Rust project in ~/Projects and installs its programs.
+build() {
+	local name=$1 dir=$HOME/Projects/$1
+	shift
 	if [[ ! -d $dir ]]; then
 		run mkdir -p "$HOME/Projects"
 		gh auth status >/dev/null 2>&1 || run gh auth login
-		run gh repo clone scottzach1/zbspwm "$dir"
+		run gh repo clone "scottzach1/$name" "$dir"
 	fi
 	[[ -n $DRY_RUN ]] || rustup default >/dev/null 2>&1 || rustup default stable
 	run env -C "$dir" cargo build --release --locked
-	run install -Dt "$HOME/.local/bin" "$dir"/target/release/{zbspwm,bspc}
+	run install -Dt "$HOME/.local/bin" "${@/#/$dir/target/release/}"
 }
 
+zbspwm_step() { build zbspwm zbspwm bspc; }
+znip_step() { build znip znip znip-edit; }
+
 nvim_step() {
-	local plug=$HOME/.local/share/nvim/site/autoload/plug.vim
-	[[ -f $HOME/.config/nvim/init.vim ]] || return 0
-	run curl -sfLo "$plug" --create-dirs https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
-	run nvim --headless +PlugInstall +qall
+	[[ -f $HOME/.config/nvim/lazy-lock.json ]] || return 0
+	run nvim --headless "+Lazy! restore" +qa
 }
 
 services_step() {

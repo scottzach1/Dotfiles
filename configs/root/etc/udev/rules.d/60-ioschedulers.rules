@@ -1,1 +1,2 @@
+# Use the BFQ scheduler for NVMe disks.
 ACTION=="add|change", KERNEL=="nvme[0-9]*", ATTR{queue/scheduler}="bfq"

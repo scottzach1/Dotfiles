@@ -1,52 +1,43 @@
--- Editor options. `vim.o` is the modern unified setter (0.10+).
-
+-- Editor options.
 local o = vim.o
 
--- Line numbers (ported from your init.vim: `set nu rnu`)
 o.number = true
 o.relativenumber = true
-
--- Mouse (ported: `set mouse=a`)
 o.mouse = 'a'
-
--- True colour — required for modern themes / treesitter highlighting
 o.termguicolors = true
 
--- Keep the sign column always on so gitsigns/diagnostics don't shift text
+-- Always there, so that signs do not move the text
 o.signcolumn = 'yes'
 
--- Sensible search
+-- Search ignores case, unless you type a capital
 o.ignorecase = true
-o.smartcase = true   -- case-sensitive only if the query has a capital
+o.smartcase = true
 o.hlsearch = true
 
--- Splits open where you'd expect
 o.splitright = true
 o.splitbelow = true
 
--- Keep some context around the cursor
+-- Lines to keep around the cursor
 o.scrolloff = 6
 
--- Persistent undo across sessions
+-- Undo still works after a restart
 o.undofile = true
 
--- Faster CursorHold + gitsigns updates
+-- Milliseconds before git signs update
 o.updatetime = 250
 
--- Indentation fallback. Neovim honours .editorconfig natively, so per-project
--- rules (C# = 4, web = 2, etc.) win over these defaults.
+-- Indentation, where a project has no .editorconfig
 o.expandtab = true
 o.shiftwidth = 2
 o.tabstop = 2
 o.softtabstop = 2
 
--- Treesitter-based folding, but start fully unfolded (no surprise closed folds)
+-- Folds follow the code, and start open
 o.foldmethod = 'expr'
 o.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
 o.foldlevelstart = 99
 
--- Reflect external edits (e.g. from git, formatters, or another tool) into open
--- buffers. `autoread` + an explicit checktime on focus does the actual work.
+-- Show changes that other programs make to open files
 o.autoread = true
 vim.api.nvim_create_autocmd({ 'FocusGained', 'BufEnter', 'CursorHold' }, {
   callback = function()

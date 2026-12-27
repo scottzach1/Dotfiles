@@ -1,4 +1,4 @@
-# See docs/scope.md of zgreeter for all settings.
+# Settings of zgreeter, the login screen. All of them are in its docs/scope.md.
 user = "zaci"
 session = "river -no-xwayland"
 environment = ["XDG_SESSION_TYPE=wayland"]

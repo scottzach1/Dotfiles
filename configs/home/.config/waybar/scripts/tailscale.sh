@@ -1,7 +1,6 @@
 #!/bin/sh
-# Tailscale status for waybar; class drives colour in style.css.
-# 󱗼 (nf-md-dots_grid) looks like the Tailscale logo.
-command -v tailscale >/dev/null || exit 0 # no output hides the module
+# Tailscale status for Waybar. The class sets the colour in style.css.
+command -v tailscale >/dev/null || exit 0 # No output hides the module
 
 status=$(tailscale status --json 2>/dev/null)
 [ -n "$status" ] || status='{"BackendState":"NoState"}'

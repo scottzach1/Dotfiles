@@ -1,8 +1,8 @@
+# Login screen: zgreeter, and tuigreet if it fails. The session is in zgreeter.toml, and for
+# tuigreet at the end of zgreeter-session.
 [terminal]
 vt = 1
 
 [default_session]
-# zgreeter, and tuigreet if it fails. The session is in zgreeter.toml, and for tuigreet at the
-# end of zgreeter-session.
 command = "/usr/local/bin/zgreeter-session"
 user = "greeter"

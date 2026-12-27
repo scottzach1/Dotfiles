@@ -1,6 +1,4 @@
--- persistence.nvim — save/restore a session per working directory, so reopening
--- nvim in a project restores your windows, buffers, and layout.
--- Sessions save automatically on exit; loading is manual (no surprise restores).
+-- Saves the open files and windows of each folder at exit. The keys below bring them back.
 return {
   'folke/persistence.nvim',
   event = 'BufReadPre',

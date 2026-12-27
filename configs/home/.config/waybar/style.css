@@ -35,8 +35,8 @@ window#waybar {
 
 /* Modules on the right */
 #custom-llm-claude, #custom-llm-antigravity, #custom-llm-openai,
-#custom-updates, #custom-tailscale, #network, #pulseaudio,
-#custom-disk-io, #disk, #memory, #custom-cpucores, #cpu, #temperature, #clock {
+#custom-updates, #custom-tailscale, #custom-disk-io, #network, #pulseaudio,
+#disk, #memory, #custom-cpucores, #cpu, #temperature, #clock {
     margin: 4px 3px;
     padding: 0 12px;
     border-radius: 8px;
@@ -51,12 +51,12 @@ window#waybar {
 #custom-tailscale.exit-node    { background: @blue;   color: @base; }
 #custom-tailscale.connecting   { background: @yellow; color: @base; }
 #custom-tailscale.disconnected { background: @surface1; color: @subtext; }
-#network      { background: @surface1; color: @text; }
-#pulseaudio   { background: @peach;    color: @base; }
-#pulseaudio.muted { background: @surface1; color: @subtext; }
 #custom-disk-io          { background: @blue;   color: @base; }
 #custom-disk-io.warning  { background: @yellow; color: @base; }
 #custom-disk-io.critical { background: @red;    color: @base; }
+#network      { background: @surface1; color: @text; }
+#pulseaudio   { background: @peach;    color: @base; }
+#pulseaudio.muted { background: @surface1; color: @subtext; }
 #disk         { background: @surface1; color: @text; }
 #memory       { background: @teal;     color: @base; }
 #clock        { background: @surface0; color: @text; }

@@ -25,6 +25,7 @@ for ide in PyCharm "JetBrains Rider" WebStorm "IntelliJ IDEA"; do
 	bspc rule -a "*:*:Welcome to $ide" state=floating
 done
 bspc rule -a dev.deedles.Trayscale state=floating
+bspc rule -a znip-edit state=floating center=on
 
 # The monitor forgets its mode when it is turned off and on. This ends when zbspwm restarts.
 bspc subscribe monitor_add | while read -r _; do "$HOME/.config/zbspwm/monitor.sh"; done &

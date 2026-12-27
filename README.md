@@ -32,7 +32,7 @@ internet (`iwctl` for Wi-Fi), and run:
 
 ```shell
 pacman -Sy git
-git clone --depth 1 https://github.com/scottzach1/Dotfiles.git && cd Dotfiles
+git clone --depth 1 https://github.com/scottzach1/dotfiles.git && cd dotfiles
 ./0_live_install.sh
 ```
 

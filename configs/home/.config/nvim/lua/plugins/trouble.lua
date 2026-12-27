@@ -1,10 +1,9 @@
--- trouble.nvim — a pretty, navigable list for diagnostics, LSP results, quickfix,
--- and symbols. Pairs with the native diagnostics from lsp.lua.
+-- Lists of errors, symbols and references.
 return {
   'folke/trouble.nvim',
   cmd = 'Trouble',
   opts = {
-    focus = true, -- move into the panel when it opens
+    focus = true,
   },
   keys = {
     { '<leader>xx', '<cmd>Trouble diagnostics toggle<cr>', desc = 'Diagnostics: project (Trouble)' },

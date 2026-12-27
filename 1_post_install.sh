@@ -3,7 +3,7 @@
 cd "$(dirname "$0")" || exit
 source ./lib.sh
 
-STEPS=(packages configs zbspwm znip zgreeter nvim services disk)
+STEPS=(packages vetaur configs zbspwm znip zgreeter nvim services disk)
 DRY_RUN=
 
 usage() {
@@ -12,6 +12,7 @@ usage() {
 
 		Runs all the steps, or only the ones you name:
 		  packages  Install paru and the packages in packages-*.lst
+		  vetaur    Install the check of AUR packages, which paru runs before each build
 		  configs   Copy configs/ to ~ and /. Changed files are backed up first
 		  zbspwm    Build the window manager from its private repository
 		  znip      Build the screenshot tool from its private repository
@@ -52,6 +53,13 @@ packages_step() {
 	run paru -S --needed "${aur[@]}"
 }
 
+# Before the configs, because paru.conf makes paru refuse every AUR build without it.
+vetaur_step() {
+	local dir=$HOME/.local/share/vetaur
+	[[ -d $dir ]] || run git clone https://github.com/scottzach1/vetaur.git "$dir"
+	run sudo ln -sfn "$dir/bin/vetaur" /usr/local/bin/vetaur
+}
+
 # copy_tree FROM TO [sudo]: copies the files that differ, and keeps the old ones.
 copy_tree() {
 	local from=$1 to=$2 file mode backup=$HOME/.local/state/dotfiles-backup/$STAMP
@@ -77,6 +85,9 @@ configs_step() {
 	run fc-cache
 	if [[ -d $HOME/.local/state/dotfiles-backup/$STAMP ]]; then
 		info "The files that changed are kept in ~/.local/state/dotfiles-backup/$STAMP"
+	fi
+	if [[ ! -x /usr/local/bin/vetaur && " ${steps[*]} " != *" vetaur "* ]]; then
+		warn "Run: $0 vetaur. Without it, paru refuses to build AUR packages"
 	fi
 	if [[ ! -x /usr/local/bin/zgreeter-session && " ${steps[*]} " != *" zgreeter "* ]]; then
 		warn "Before you restart, run: $0 zgreeter. Without it there is no login screen"

@@ -61,7 +61,9 @@ Restart again to see the login screen.
 | `./9_iso_rescue.sh` | From the ISO: open the installed system to repair it |
 
 The packages are in `packages-pacstrap.lst` (base system), `packages-pacman.lst` and
-`packages-paru.lst` (AUR). The configuration is in `configs/home` and `configs/root`, with the
+`packages-paru.lst` (AUR). Before paru builds one from the AUR,
+[vetaur](https://github.com/scottzach1/vetaur) has Claude Code review it, which needs you to be signed in to
+`claude`. The configuration is in `configs/home` and `configs/root`, with the
 same paths as on the computer.
 
 ## The desktop

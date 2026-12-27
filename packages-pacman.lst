@@ -7,6 +7,7 @@ blueman
 bluez
 bluez-utils
 brightnessctl
+cage
 chromium
 csvlens
 darkman
@@ -78,6 +79,7 @@ pavucontrol
 pciutils
 pdftk
 playerctl
+polkit
 polkit-gnome
 pre-commit
 pulseaudio

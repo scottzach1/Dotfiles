@@ -229,9 +229,9 @@ super + alt + shift + {Left,Down,Up,Right}
 #                         *** Application binding settings ***                    #
 ##=======================================##
 
-# screenshot of a part of the screen
+# screenshot of the window you click, or the part you drag over
 super + shift + s
-	znip region
+	znip select
 
 # screenshot of the focused window, or with ctrl of the one you click
 super + {_,ctrl + }Print

@@ -75,6 +75,13 @@ abbr -a 'tailnode' 'sudo tailscale status --peers --json | jq ".ExitNodeStatus"'
 # Editor
 abbr -a 'v' 'nvim'
 
+# Apps
+abbr -a 'c'  'claude'
+
+# Light and dark theme
+abbr -a 'lightmode' 'darkman set light'
+abbr -a 'darkmode'  'darkman set dark'
+
 # Music
 abbr -a 'p'   'mpc toggle'
 abbr -a 'n'   'mpc next'

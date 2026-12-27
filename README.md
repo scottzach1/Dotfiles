@@ -82,7 +82,7 @@ GitHub account. After changing one, run its step, such as `./1_post_install.sh z
 
 ### Lock screen
 
-`hypridle` locks with `hyprlock` after 1 minute, and turns the screen off after 2. The times
+`hypridle` locks with `hyprlock` after 1 minute, and turns the screen off after 10. The times
 are in `~/.config/zbspwm/hypridle.conf`. Leave the pointer in the bottom left corner of a
 screen to prevent both. `super + shift + x` locks at once.
 

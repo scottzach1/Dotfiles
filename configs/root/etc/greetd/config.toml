@@ -1,5 +1,4 @@
-# Login screen: zgreeter, and tuigreet if it fails. The session is in zgreeter.toml, and for
-# tuigreet at the end of zgreeter-session.
+# Login screen: zgreeter, and tuigreet if it fails. The session of both is in zgreeter.toml.
 [terminal]
 vt = 1
 

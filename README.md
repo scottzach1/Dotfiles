@@ -32,7 +32,7 @@ internet (`iwctl` for Wi-Fi), and run:
 
 ```shell
 pacman -Sy git
-git clone --depth 1 https://github.com/scottzach1/Dotfiles.git && cd Dotfiles
+git clone --depth 1 https://github.com/scottzach1/dotfiles.git && cd dotfiles
 ./0_live_install.sh
 ```
 
@@ -61,18 +61,21 @@ Restart again to see the login screen.
 | `./9_iso_rescue.sh` | From the ISO: open the installed system to repair it |
 
 The packages are in `packages-pacstrap.lst` (base system), `packages-pacman.lst` and
-`packages-paru.lst` (AUR). The configuration is in `configs/home` and `configs/root`, with the
+`packages-paru.lst` (AUR). Before paru builds one from the AUR,
+[vetaur](https://github.com/scottzach1/vetaur) has Claude Code review it, which needs you to be signed in to
+`claude`. The configuration is in `configs/home` and `configs/root`, with the
 same paths as on the computer.
 
 ## The desktop
 
-The desktop runs [river](https://codeberg.org/river/river) with zbspwm, my rewrite
-of bspwm for it. Nothing uses X11, and Xwayland is off. Screenshots use znip and the
-login screen is zgreeter, also mine. All three are still private, so their installation steps need my
-GitHub account. After changing one, run its step, such as `./1_post_install.sh zbspwm`.
+The desktop runs [river](https://codeberg.org/river/river) with
+[zbspwm](https://github.com/scottzach1/zbspwm), my rewrite of bspwm for it. Nothing uses X11, and
+Xwayland is off. Screenshots use [znip](https://github.com/scottzach1/znip) and the login screen is
+[zgreeter](https://github.com/scottzach1/zgreeter), also mine. All three are built in `~/Projects`. After changing one, run its step, such as `./1_post_install.sh zbspwm`.
 
 - `greetd` shows the login screen, zgreeter, and starts river. The settings are in
-  `/etc/greetd/zgreeter.toml`. For an application that needs X11, remove `-no-xwayland` there
+  `/etc/greetd/zgreeter.toml`. For another screen, change `mode` there. For an application that
+  needs X11, remove `-no-xwayland`
 - `tuigreet` takes over if zgreeter fails. F3 twice also changes to it
 - `~/.profile` sets the environment of the session. The login does not read the fish config
 - `~/.config/river/init` starts the session, and zbspwm again if it crashes. The

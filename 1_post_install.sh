@@ -84,7 +84,7 @@ copy_tree() {
 	local from=$1 to=$2 file mode backup=$HOME/.local/state/dotfiles-backup/$STAMP
 	shift 2
 	while IFS= read -rd '' file; do
-		cmp -s "$from/$file" "$to/$file" && continue
+		same_config "$from/$file" "$to/$file" && continue
 		echo "  $to/$file"
 		[[ -n $DRY_RUN ]] && continue
 		if [[ -e $to/$file ]]; then
@@ -98,7 +98,14 @@ copy_tree() {
 }
 
 configs_step() {
+	local edited
 	STAMP=$(date +%Y%m%d-%H%M%S)
+	edited=$(dev/drift.sh --edited)
+	if [[ -n $edited ]]; then
+		warn "These files have changes that are not in the repository. See dev/drift.sh"
+		echo "$edited"
+		[[ -n $DRY_RUN || ! -t 0 ]] || confirm "Replace them?" || die "Nothing was replaced"
+	fi
 	copy_tree configs/home "$HOME"
 	copy_tree configs/root "" sudo
 	run fc-cache

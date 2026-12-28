@@ -201,6 +201,10 @@ super + ctrl + {Prior,Next}
 super + shift + s
 	znip select
 
+# Record the window you click, or the part you drag over; again to stop
+super + ctrl + shift + s
+	znip record
+
 # The focused window, or with ctrl the one you click
 super + {_,ctrl + }Print
 	znip window {_,--pick}

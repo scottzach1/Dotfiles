@@ -28,8 +28,8 @@ while IFS= read -rd '' file; do
 		unreadable+=("$live")
 	elif same_config "$file" "$live"; then
 		continue
-	# Git knows the content, so it was committed before.
-	elif git cat-file -e "$(git hash-object "$live")" 2>/dev/null; then
+	# An earlier commit of this branch has the same content. Other branches may hold newer changes.
+	elif [[ -n $(git log -1 --format=%h --find-object="$(git hash-object "$live")" HEAD -- "$file" 2>/dev/null) ]]; then
 		older+=("$live")
 	else
 		edited+=("$live")

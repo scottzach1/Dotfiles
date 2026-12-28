@@ -3,6 +3,7 @@
 
 media.py                          Prints the track as JSON, on every change.
 media.py previous|play-pause|next Controls the player that is on the bar.
+media.py open                     Goes to its window.
 
 The cover and the buttons are modules of their own, so that each can be clicked. They read
 the files that this writes to $XDG_RUNTIME_DIR/waybar-media, when they get SIGRTMIN+8.
@@ -26,12 +27,35 @@ MAX_COVER = 10_000_000
 NO_COVER = "/nonexistent"
 DIR = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}") / "waybar-media"
 
+
+def open_window(player):
+    """Focuses the window of the player, or asks the player to show one if it has none."""
+    def run(*cmd):
+        return subprocess.run(cmd, check=False, capture_output=True, text=True).stdout
+
+    bus = (f"org.mpris.MediaPlayer2.{player}", "/org/mpris/MediaPlayer2", "org.mpris.MediaPlayer2")
+    entry = run("busctl", "--user", "--json=short", "get-property", *bus, "DesktopEntry")
+    names = {player.split(".")[0].lower()}
+    if entry:
+        names.add(json.loads(entry)["data"].lower())
+    for node in run("bspc", "query", "-N", "-n", ".window").split():
+        client = json.loads(run("bspc", "query", "-T", "-n", node) or "{}").get("client") or {}
+        if client.get("className", "").lower() in names:
+            run("bspc", "node", node, "-f")
+            return
+    run("busctl", "--user", "call", *bus, "Raise")
+
+
 if len(sys.argv) > 1:
     try:
         player = (DIR / "player").read_text()
     except OSError:
         player = ""
-    sys.exit(subprocess.call(["playerctl", "-p", player, sys.argv[1]]) if player else 0)
+    if player and sys.argv[1] == "open":
+        open_window(player)
+    elif player:
+        subprocess.run(["playerctl", "-p", player, sys.argv[1]], check=False)
+    sys.exit()
 
 import gi
 

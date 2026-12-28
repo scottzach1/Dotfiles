@@ -140,7 +140,7 @@
         "interval": "once",
         "signal": 8,
         "tooltip": false,
-        "on-click": "~/.config/waybar/scripts/media.py play-pause"
+        "on-click": "~/.config/waybar/scripts/media.py open"
     },
 
     "custom/media-previous": {
@@ -174,7 +174,7 @@
         "exec": "~/.config/waybar/scripts/media.py",
         "return-type": "json",
         "restart-interval": 10,
-        "on-click": "~/.config/waybar/scripts/media.py play-pause"
+        "on-click": "~/.config/waybar/scripts/media.py open"
     },
 
     // How much of the limits of each LLM is used. Click to refresh. Hidden when signed out.

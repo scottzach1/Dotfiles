@@ -263,7 +263,11 @@
         "on-click": "ghostty -e htop"
     },
 
+    // The sensor of an AMD CPU. Without a name, Waybar shows the one of the motherboard.
     "temperature": {
+        "hwmon-name": "k10temp",
+        "input-filename": "temp1_input",
+        "interval": 2,
         "critical-threshold": 80,
         "format": "󰔏 {temperatureC}°",
         "format-critical": "󰸁 {temperatureC}°"

@@ -90,6 +90,7 @@ znip or ztt, put it in `~/.local/bin`, which comes first.
   log is `~/.local/state/zbspwm.log`
 - `~/.config/zbspwm/bspwmrc` has the settings, rules and programs to start
 - `~/.config/zbspwm/sxhkdrc` has the hotkeys. `super + alt + r` reads both again
+- `rdp HOST [USER]` opens a remote desktop in a plain window that fills its tile
 
 ### Lock screen
 

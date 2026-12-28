@@ -184,13 +184,14 @@
     "cffi/hover": {
         "module_path": ".local/lib/waybar/hover.so",
         "command": "exec ~/.config/waybar/scripts/popups.py",
-        "names": "media clock pulseaudio network memory custom-cpucores cpu temperature"
+        "names": "media clock pulseaudio network memory custom-cpucores cpu temperature disk custom-disk-io custom-llm-claude custom-llm-antigravity custom-llm-openai"
     },
 
     // How much of the limits of each LLM is used. Click to refresh. Hidden when signed out.
     "custom/llm-claude": {
         "exec": "~/.config/waybar/scripts/llm-usage.py claude",
         "return-type": "json",
+        "tooltip": false,
         "restart-interval": 10,
         "on-click": "pkill -USR1 -f '^python3 .*llm-usage.py claude$'"
     },
@@ -198,6 +199,7 @@
     "custom/llm-antigravity": {
         "exec": "~/.config/waybar/scripts/llm-usage.py antigravity",
         "return-type": "json",
+        "tooltip": false,
         "restart-interval": 10,
         "on-click": "pkill -USR1 -f '^python3 .*llm-usage.py antigravity$'"
     },
@@ -205,6 +207,7 @@
     "custom/llm-openai": {
         "exec": "~/.config/waybar/scripts/llm-usage.py openai",
         "return-type": "json",
+        "tooltip": false,
         "restart-interval": 10,
         "on-click": "pkill -USR1 -f '^python3 .*llm-usage.py openai$'"
     },
@@ -241,16 +244,18 @@
         "scroll-step": 5
     },
 
-    // How busy the disk is. Hover: reads and writes
+    // How busy the disk is
     "custom/disk-io": {
         "exec": "~/.config/waybar/scripts/disk-io.sh",
         "return-type": "json",
+        "tooltip": false,
         "restart-interval": 10,
         "on-click": "ghostty -e htop"
     },
 
     "disk": {
         "path": "/",
+        "tooltip": false,
         "format": "󰋊 {used}/{total}"
     },
 

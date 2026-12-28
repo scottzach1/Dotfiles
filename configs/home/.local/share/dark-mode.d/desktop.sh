@@ -10,9 +10,13 @@ fi
 # Notifications
 cp "$cfg/mako/config-mocha" "$cfg/mako/config" 2>/dev/null && makoctl reload 2>/dev/null
 
-# Launcher and lock screen. They read this when they open.
+# Launcher. It reads this when it opens.
 cp "$cfg/fuzzel/fuzzel-mocha.ini" "$cfg/fuzzel/fuzzel.ini" 2>/dev/null
-cp "$cfg/hypr/hyprlock-mocha.conf" "$cfg/hypr/hyprlock-theme.conf" 2>/dev/null
+
+# Lock screen, also when it is open
+if ! cmp -s "$cfg/hypr/hyprlock-mocha.conf" "$cfg/hypr/hyprlock-theme.conf"; then
+	cp "$cfg/hypr/hyprlock-mocha.conf" "$cfg/hypr/hyprlock-theme.conf" && "$cfg/zbspwm/relock.sh"
+fi
 
 # GTK, and the setting that Ghostty and Chrome follow
 if command -v gsettings >/dev/null 2>&1; then

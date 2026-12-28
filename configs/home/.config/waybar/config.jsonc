@@ -10,6 +10,7 @@
         "custom/llm-claude",
         "custom/llm-antigravity",
         "custom/llm-openai",
+        "group/media",
         "custom/updates",
         "custom/tailscale",
         "network",
@@ -124,6 +125,56 @@
         "on-click": "bspc desktop -f VIII",
         "on-scroll-up": "bspc desktop -f prev.local",
         "on-scroll-down": "bspc desktop -f next.local"
+    },
+
+    // What is playing. The buttons come after the title, so that they stay in place when it
+    // changes. media.py writes the files of the others, and tells them with the signal.
+    "group/media": {
+        "orientation": "inherit",
+        "modules": ["image#cover", "custom/media", "custom/media-previous", "custom/media-play-pause", "custom/media-next"]
+    },
+
+    "image#cover": {
+        "exec": "cat $XDG_RUNTIME_DIR/waybar-media/cover",
+        "size": 20,
+        "interval": "once",
+        "signal": 8,
+        "tooltip": false,
+        "on-click": "~/.config/waybar/scripts/media.py play-pause"
+    },
+
+    "custom/media-previous": {
+        "exec": "cat $XDG_RUNTIME_DIR/waybar-media/previous",
+        "return-type": "json",
+        "interval": "once",
+        "signal": 8,
+        "tooltip": false,
+        "on-click": "~/.config/waybar/scripts/media.py previous"
+    },
+
+    "custom/media-play-pause": {
+        "exec": "cat $XDG_RUNTIME_DIR/waybar-media/play-pause",
+        "return-type": "json",
+        "interval": "once",
+        "signal": 8,
+        "tooltip": false,
+        "on-click": "~/.config/waybar/scripts/media.py play-pause"
+    },
+
+    "custom/media-next": {
+        "exec": "cat $XDG_RUNTIME_DIR/waybar-media/next",
+        "return-type": "json",
+        "interval": "once",
+        "signal": 8,
+        "tooltip": false,
+        "on-click": "~/.config/waybar/scripts/media.py next"
+    },
+
+    "custom/media": {
+        "exec": "~/.config/waybar/scripts/media.py",
+        "return-type": "json",
+        "restart-interval": 10,
+        "on-click": "~/.config/waybar/scripts/media.py play-pause"
     },
 
     // How much of the limits of each LLM is used. Click to refresh. Hidden when signed out.

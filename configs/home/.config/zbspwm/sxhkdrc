@@ -192,6 +192,8 @@ super + z; r
 # Next or previous tab
 super + {_,shift + }n
 	bspc node -f {next,prev}.same_tabs.window
+super + ctrl + {Prior,Next}
+	bspc node -f {prev,next}.same_tabs.window
 
 # --- Screenshots ---
 

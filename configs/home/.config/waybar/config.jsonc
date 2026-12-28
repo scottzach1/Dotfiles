@@ -7,6 +7,7 @@
 
     "modules-left": ["group/desktops", "custom/layout"],
     "modules-right": [
+        "cffi/hover",
         "custom/llm-claude",
         "custom/llm-antigravity",
         "custom/llm-openai",
@@ -174,7 +175,16 @@
         "exec": "~/.config/waybar/scripts/media.py",
         "return-type": "json",
         "restart-interval": 10,
+        "tooltip": false,
         "on-click": "~/.config/waybar/scripts/media.py open"
+    },
+
+    // Opens a popup under these modules, for as long as the mouse is on one of the two. They need
+    // no tooltip then. hover/build.sh builds the file, and without it there are no popups.
+    "cffi/hover": {
+        "module_path": ".local/lib/waybar/hover.so",
+        "command": "exec ~/.config/waybar/scripts/popups.py",
+        "names": "media clock pulseaudio network memory custom-cpucores cpu temperature"
     },
 
     // How much of the limits of each LLM is used. Click to refresh. Hidden when signed out.
@@ -201,6 +211,7 @@
 
     "custom/updates": {
         "exec": "~/.config/waybar/scripts/updates-arch-aur.sh",
+        "return-type": "json",
         "interval": 600,
         "on-click": "ghostty -e paru -Syu"
     },
@@ -217,7 +228,7 @@
         "format-wifi": "󰖩 {essid} {ipaddr}",
         "format-ethernet": "󰈀 {ipaddr}",
         "format-disconnected": "󰖪 offline",
-        "tooltip-format": "{ifname}: {ipaddr} | ↓{bandwidthDownBytes} ↑{bandwidthUpBytes}"
+        "tooltip": false
     },
 
     "pulseaudio": {
@@ -226,6 +237,7 @@
         "format-icons": { "default": ["󰕿", "󰖀", "󰕾"] },
         "on-click": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
         "on-click-right": "pavucontrol",
+        "tooltip": false,
         "scroll-step": 5
     },
 
@@ -245,6 +257,7 @@
     "memory": {
         "interval": 2,
         "format": "󰍛 {used:0.1f}/{total:0.1f}G",
+        "tooltip": false,
         "on-click": "ghostty -e htop"
     },
 
@@ -259,7 +272,7 @@
         "interval": 2,
         "format": " {usage}%",
         "states": { "warning": 70, "critical": 90 },
-        "tooltip-format": "CPU {usage}%   ·   load {load}",
+        "tooltip": false,
         "on-click": "ghostty -e htop"
     },
 
@@ -268,6 +281,7 @@
         "hwmon-name": "k10temp",
         "input-filename": "temp1_input",
         "interval": 2,
+        "tooltip": false,
         "critical-threshold": 80,
         "format": "󰔏 {temperatureC}°",
         "format-critical": "󰸁 {temperatureC}°"
@@ -279,6 +293,6 @@
 
     "clock": {
         "format": "󰥔 {:%a, %b %e %Y    %H:%M}",
-        "tooltip-format": "<tt><small>{calendar}</small></tt>"
+        "tooltip": false
     }
 }

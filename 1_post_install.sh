@@ -109,6 +109,7 @@ configs_step() {
 	copy_tree configs/home "$HOME"
 	copy_tree configs/root "" sudo
 	run fc-cache
+	run "$HOME/.config/waybar/hover/build.sh" || warn "Waybar will have no popups"
 	if [[ -d $HOME/.local/state/dotfiles-backup/$STAMP ]]; then
 		info "The files that changed are kept in ~/.local/state/dotfiles-backup/$STAMP"
 	fi

@@ -8,6 +8,7 @@ its module. It reappears by itself after signing in.
 
 Send SIGUSR1 to the running process to refresh immediately.
 """
+import fcntl
 import json
 import os
 import re
@@ -237,7 +238,17 @@ def load(provider):
 
 
 def refresh(provider):
-    state = load(provider)
+    """One at a time, because there is one of these for each monitor."""
+    CACHE.mkdir(parents=True, exist_ok=True)
+    with open(CACHE / f"{provider}.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        state = load(provider)
+        if time.time() - state["tried_at"] < MIN_GAP:
+            return state  # Another one has just done it
+        return refresh_now(provider, state)
+
+
+def refresh_now(provider, state):
     state["tried_at"] = time.time()
     try:
         state["limits"] = FETCH[provider]()
@@ -247,7 +258,6 @@ def refresh(provider):
     except Exception as e:  # noqa: BLE001  keep the last good numbers, shown dimmed
         state["error"] = str(e) or type(e).__name__
     state["auth"] = auth_stamp(provider)
-    CACHE.mkdir(parents=True, exist_ok=True)
     tmp = CACHE / f"{provider}.tmp"
     tmp.write_text(json.dumps(state))
     tmp.replace(CACHE / f"{provider}.json")

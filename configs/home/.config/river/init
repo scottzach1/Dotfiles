@@ -28,7 +28,7 @@ trap cleanup TERM INT HUP
 
 tries=0
 while [ "$tries" -lt 10 ]; do
-	"$HOME/.local/bin/zbspwm" --sxhkdrc "$HOME/.config/zbspwm/sxhkdrc"
+	zbspwm --sxhkdrc "$HOME/.config/zbspwm/sxhkdrc"
 	tries=$((tries + 1))
 	echo "== zbspwm ended ($tries) $(date)"
 	sleep 1

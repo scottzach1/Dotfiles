@@ -14,9 +14,9 @@ usage() {
 		  packages  Install paru and the packages in packages-*.lst
 		  vetaur    Install the check of AUR packages, which paru runs before each build
 		  configs   Copy configs/ to ~ and /. Changed files are backed up first
-		  zbspwm    Build the window manager
-		  znip      Build the screenshot tool
-		  zgreeter  Build the login screen
+		  zbspwm    Install the window manager
+		  znip      Install the screenshot tool
+		  zgreeter  Install the login screen
 		  nvim      Install the plugins of Neovim
 		  services  Enable the services and the login screen
 		  disk      Faster encryption on an SSD
@@ -53,11 +53,29 @@ packages_step() {
 	run paru -S --needed "${aur[@]}"
 }
 
+# release NAME [ARCHITECTURE]: installs one of my own programs from its latest release on GitHub.
+release() {
+	local name=$1 file=$1-${2:-x86_64}.pkg.tar.zst dir=$HOME/.cache/dotfiles-packages
+	run mkdir -p "$dir"
+	run curl -fL -o "$dir/$file" "https://github.com/scottzach1/$name/releases/latest/download/$file"
+	run sudo pacman -U --needed "$dir/$file"
+	# They are not on the AUR, so an update from there would be a package of somebody else.
+	[[ " $(pacman-conf IgnorePkg | xargs) " == *" $name "* ]] ||
+		run sudo sed -i "/^\[options\]/a IgnorePkg = $name" /etc/pacman.conf
+}
+
+# newer_build PROGRAM...: warns about test builds, which are used instead of the package.
+newer_build() {
+	local program
+	for program in "$@"; do
+		[[ ! -e $HOME/.local/bin/$program ]] ||
+			warn "$HOME/.local/bin/$program is used instead of the package. Remove it if you no longer test it"
+	done
+}
+
 # Before the configs, because paru.conf makes paru refuse every AUR build without it.
 vetaur_step() {
-	local dir=$HOME/.local/share/vetaur
-	[[ -d $dir ]] || run git clone https://github.com/scottzach1/vetaur.git "$dir"
-	run sudo ln -sfn "$dir/bin/vetaur" /usr/local/bin/vetaur
+	release vetaur any
 }
 
 # copy_tree FROM TO [sudo]: copies the files that differ, and keeps the old ones.
@@ -86,41 +104,27 @@ configs_step() {
 	if [[ -d $HOME/.local/state/dotfiles-backup/$STAMP ]]; then
 		info "The files that changed are kept in ~/.local/state/dotfiles-backup/$STAMP"
 	fi
-	if [[ ! -x /usr/local/bin/vetaur && " ${steps[*]} " != *" vetaur "* ]]; then
+	if [[ ! -x /usr/bin/vetaur && " ${steps[*]} " != *" vetaur "* ]]; then
 		warn "Run: $0 vetaur. Without it, paru refuses to build AUR packages"
 	fi
-	if [[ ! -x /usr/local/bin/zgreeter-session && " ${steps[*]} " != *" zgreeter "* ]]; then
+	if [[ ! -x /usr/bin/zgreeter-session && " ${steps[*]} " != *" zgreeter "* ]]; then
 		warn "Before you restart, run: $0 zgreeter. Without it there is no login screen"
 	fi
 }
 
-# build NAME: builds one of my Rust projects in ~/Projects.
-build() {
-	local name=$1 dir=$HOME/Projects/$1
-	if [[ ! -d $dir ]]; then
-		run mkdir -p "$HOME/Projects"
-		run git clone "https://github.com/scottzach1/$name.git" "$dir"
-	fi
-	[[ -n $DRY_RUN ]] || rustup default >/dev/null 2>&1 || rustup default stable
-	run env -C "$dir" cargo build --release --locked
-}
-
 zbspwm_step() {
-	build zbspwm
-	run install -Dt "$HOME/.local/bin" "$HOME"/Projects/zbspwm/target/release/{zbspwm,bspc}
+	release zbspwm
+	newer_build zbspwm bspc
 }
 
 znip_step() {
-	build znip
-	run install -Dt "$HOME/.local/bin" "$HOME"/Projects/znip/target/release/{znip,znip-edit}
+	release znip
+	newer_build znip znip-edit
 }
 
 zgreeter_step() {
-	local dir=$HOME/Projects/zgreeter config=/etc/greetd/zgreeter.toml
-	build zgreeter
-	# It belongs to root, so that no program of the user can replace the login screen.
-	run sudo install -Dt /usr/local/bin "$dir/target/release/zgreeter" "$dir/dist/zgreeter-session"
-	[[ $USER == zaci ]] || run sudo sed -i "s/^user = .*/user = \"$USER\"/" "$config"
+	release zgreeter
+	[[ $USER == zaci ]] || run sudo sed -i "s/^user = .*/user = \"$USER\"/" /etc/greetd/zgreeter.toml
 	[[ -f /etc/greetd/zgreeter.png ]] || info "For a picture on the login screen, put a PNG at /etc/greetd/zgreeter.png"
 }
 
@@ -133,7 +137,7 @@ services_step() {
 	run sudo systemctl enable --now NetworkManager bluetooth docker earlyoom tailscaled fstrim.timer
 	run systemctl --user enable darkman
 	# Without zbspwm, river shows an empty screen that does nothing.
-	if [[ -x $HOME/.local/bin/zbspwm && -x $HOME/.local/bin/bspc && -x /usr/local/bin/zgreeter-session ]]; then
+	if command -v zbspwm >/dev/null && command -v bspc >/dev/null && [[ -x /usr/bin/zgreeter-session ]]; then
 		# Not --now: the login screen takes over tty1, where this may be running.
 		run sudo systemctl enable greetd
 		info "The login screen starts at the next restart"

@@ -61,6 +61,20 @@ window#waybar {
 #memory       { background: @teal;     color: @base; }
 #clock        { background: @surface0; color: @text; }
 
+/* What is playing. Without a player it is empty, so the space around it is in the modules. */
+#media { background: @surface0; margin: 4px 3px; border-radius: 8px; }
+#image.cover { margin-left: 4px; }
+#custom-media { margin: 0 8px; }
+#custom-media.paused { color: @subtext; }
+#custom-media-previous, #custom-media-play-pause, #custom-media-next {
+    padding: 0 10px 0 6px; /* the icons are wider than their cell */
+    border-radius: 8px;
+    font-size: 16px;
+}
+#custom-media-previous:hover, #custom-media-play-pause:hover, #custom-media-next:hover { background: @surface1; }
+#custom-media-play-pause { color: @mauve; }
+#custom-media-previous.disabled, #custom-media-next.disabled { color: @overlay; }
+
 /* The states of the CPU are in config.jsonc. */
 #cpu            { background: @mauve;  color: @base; }
 #cpu.warning    { background: @yellow; color: @base; }

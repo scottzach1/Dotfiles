@@ -11,6 +11,8 @@ shared="WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE"
 # shellcheck disable=SC2086 # A list of names.
 # Programs started by systemd and D-Bus, such as screen sharing, need these too.
 dbus-update-activation-environment --systemd $shared
+# Dictation. It ends by itself with river.
+systemctl --user restart ztt.service
 # They may be left over from an earlier session. They start again when needed.
 systemctl --user stop xdg-desktop-portal.service xdg-desktop-portal-gtk.service
 

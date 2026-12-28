@@ -1,0 +1,57 @@
+# Dictation. All settings are in docs/usage.md of ztt. `ztt reload` reads this again.
+max_seconds = 600  # ten minutes, which is the most
+
+# Names that the model should expect.
+vocabulary = [
+	"vetaur", "ztt", "zbspwm", "znip", "zgreeter",
+	"bspwm", "sxhkd", "Hyprland", "hyprlock", "hypridle", "Waybar", "Ghostty", "Thunar", "darkman", "fuzzel", "greetd",
+	"dotfiles", "paru", "PKGBUILD", "T3 Code",
+]
+
+# How it writes those names when it gets them wrong, and in capitals. Any case matches.
+[replacements]
+"vetaur" = "vetaur"
+"vet aur" = "vetaur"
+"vet a u r" = "vetaur"
+"vetor" = "vetaur"
+"veter" = "vetaur"
+"veta" = "vetaur"
+"ztt" = "ztt"
+"z t t" = "ztt"
+"zbspwm" = "zbspwm"
+"z bspwm" = "zbspwm"
+"zspwm" = "zbspwm"
+"zpspwm" = "zbspwm"
+"zbsdwm" = "zbspwm"
+"bspwm" = "bspwm"
+"bsdwm" = "bspwm"
+"znip" = "znip"
+"z nip" = "znip"
+"zenib" = "znip"
+"zgreeter" = "zgreeter"
+"z greeter" = "zgreeter"
+"zbreeter" = "zgreeter"
+"zbreader" = "zgreeter"
+"zgreader" = "zgreeter"
+"zreader" = "zgreeter"
+"zbreeder" = "zgreeter"
+"sxhkd" = "sxhkd"
+"my.files" = "my dotfiles"
+"the.files" = "the dotfiles"
+"dot files" = "dotfiles"
+".files" = "dotfiles"
+"darkman" = "darkman"
+"dark man" = "darkman"
+"hyperland" = "Hyprland"
+"hyper land" = "Hyprland"
+"ghostty" = "Ghostty"
+"ghosty" = "Ghostty"
+"waybar" = "Waybar"
+"way bar" = "Waybar"
+"thurna" = "Thunar"
+
+# Catppuccin with mauve, as in the rest of the desktop. Light or dark follows darkman.
+[look]
+font = "FiraCode Nerd Font"
+light = { background = "#eff1f5", text = "#4c4f69", accent = "#8839ef" }
+dark = { background = "#1e1e2e", text = "#cdd6f4", accent = "#cba6f7" }

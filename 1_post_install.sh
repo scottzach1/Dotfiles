@@ -3,7 +3,7 @@
 cd "$(dirname "$0")" || exit
 source ./lib.sh
 
-STEPS=(packages vetaur configs zbspwm znip zgreeter nvim services disk)
+STEPS=(packages vetaur configs zbspwm znip zgreeter ztt nvim services disk)
 DRY_RUN=
 
 usage() {
@@ -17,6 +17,7 @@ usage() {
 		  zbspwm    Install the window manager
 		  znip      Install the screenshot tool
 		  zgreeter  Install the login screen
+		  ztt       Install the dictation tool and download its model
 		  nvim      Install the plugins of Neovim
 		  services  Enable the services and the login screen
 		  disk      Faster encryption on an SSD
@@ -126,6 +127,14 @@ zgreeter_step() {
 	release zgreeter
 	[[ $USER == zaci ]] || run sudo sed -i "s/^user = .*/user = \"$USER\"/" /etc/greetd/zgreeter.toml
 	[[ -f /etc/greetd/zgreeter.png ]] || info "For a picture on the login screen, put a PNG at /etc/greetd/zgreeter.png"
+}
+
+ztt_step() {
+	release ztt
+	newer_build ztt
+	[[ ! -e $HOME/.config/systemd/user/ztt.service ]] ||
+		warn "$HOME/.config/systemd/user/ztt.service is used instead of the one in the package"
+	run ztt model get parakeet-unified-en-0.6b
 }
 
 nvim_step() {

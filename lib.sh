@@ -41,7 +41,7 @@ same_config() {
 	case $1 in
 	*/waybar/colors.css | */mako/config | */fuzzel/fuzzel.ini | */hypr/hyprlock-theme.conf)
 		for other in "$(dirname "$1")"/*; do
-			cmp -s "$other" "$2" && return
+			[[ -f $other ]] && cmp -s "$other" "$2" && return
 		done
 		return 1
 		;;

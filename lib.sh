@@ -31,3 +31,21 @@ packages() { sed 's/#.*//' "$@" | xargs -n1; }
 
 # The partitions of a disk, in order: /dev/sda1, or /dev/nvme0n1p1.
 partitions() { lsblk -lnpo NAME,TYPE "$1" | awk '$2 == "part" { print $1 }' | sort -V; }
+
+# Whether an installed file matches the one in configs/. Light and dark mode change some files,
+# which match in either mode.
+same_config() {
+	local theme='^gtk-(theme-name|icon-theme-name|application-prefer-dark-theme)=' other
+	cmp -s "$1" "$2" && return
+	[[ -r $2 ]] || return 1
+	case $1 in
+	*/waybar/colors.css | */mako/config | */fuzzel/fuzzel.ini | */hypr/hyprlock-theme.conf)
+		for other in "$(dirname "$1")"/*; do
+			[[ -f $other ]] && cmp -s "$other" "$2" && return
+		done
+		return 1
+		;;
+	*/gtk-3.0/settings.ini) cmp -s <(grep -vE "$theme" "$1") <(grep -vE "$theme" "$2") ;;
+	*) return 1 ;;
+	esac
+}

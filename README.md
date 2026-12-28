@@ -54,7 +54,8 @@ Restart again to see the login screen.
 ### Later
 
 `1_post_install.sh` is safe to run again. Files that it replaces are kept in
-`~/.local/state/dotfiles-backup`.
+`~/.local/state/dotfiles-backup`. `dev/drift.sh` shows which files differ from the
+repository, and changes nothing.
 
 | Command | Effect |
 |---|---|

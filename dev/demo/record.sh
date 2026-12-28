@@ -12,6 +12,8 @@ home=$work/home
 mkdir -p "$home/.local/bin" "$work/out"
 cp -R configs/home/. "$home"
 cp "$(command -v zbspwm)" "$(command -v zbspc)" "$home/.local/bin"
+# The hotkeys and settings use its old name.
+ln -s zbspc "$home/.local/bin/bspc"
 # The plugins, and something to look at.
 cp -R ~/.local/share/nvim "$home/.local/share/nvim"
 git clone -q --depth 30 https://github.com/scottzach1/zbspwm.git "$home/zbspwm"

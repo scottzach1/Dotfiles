@@ -13,11 +13,11 @@ export WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-1}"
 
 # The client opens at a fixed size, so ask for the size of the tile that it will get.
 # An empty place shows that size for a moment.
-bspc node -i
-place=$(bspc query -N -n .leaf.\!window -d focused | tail -n 1)
-size=$(bspc query -T -n "$place" | jq -r --argjson gap "$(bspc config window_gap)" --argjson border "$(bspc config border_width)" \
+zbspc node -i
+place=$(zbspc query -N -n .leaf.\!window -d focused | tail -n 1)
+size=$(zbspc query -T -n "$place" | jq -r --argjson gap "$(zbspc config window_gap)" --argjson border "$(zbspc config border_width)" \
 	'.rectangle | "\(.width - $gap - 2 * $border)x\(.height - $gap - 2 * $border)"')
-bspc node "$place" -k
+zbspc node "$place" -k
 # Without this, each change of focus holds up the screen. The source tells why.
 source=$HOME/.local/share/rdp/answer.c
 answer=${XDG_CACHE_HOME:-$HOME/.cache}/rdp-answer.so

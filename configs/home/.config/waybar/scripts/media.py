@@ -38,10 +38,10 @@ def open_window(player):
     names = {player.split(".")[0].lower()}
     if entry:
         names.add(json.loads(entry)["data"].lower())
-    for node in run("bspc", "query", "-N", "-n", ".window").split():
-        client = json.loads(run("bspc", "query", "-T", "-n", node) or "{}").get("client") or {}
+    for node in run("zbspc", "query", "-N", "-n", ".window").split():
+        client = json.loads(run("zbspc", "query", "-T", "-n", node) or "{}").get("client") or {}
         if client.get("className", "").lower() in names:
-            run("bspc", "node", node, "-f")
+            run("zbspc", "node", node, "-f")
             return
     run("busctl", "--user", "call", *bus, "Raise")
 

@@ -2,7 +2,7 @@
 # Prints one desktop for Waybar, as JSON:  desktops.sh NAME ICON
 # Its class is focused, occupied, empty or urgent; the colours are in ~/.config/waybar/style.css.
 # "desktops.sh layout" prints [M] while the desktop on screen is in monocle.
-bspc subscribe report | awk -v want="$1" -v icon="$2" '{
+zbspc subscribe report | awk -v want="$1" -v icon="$2" '{
 	line = "{\"text\": \"\"}"
 	n = split(substr($0, 2), item, ":")
 	for (i = 1; i <= n; i++) {

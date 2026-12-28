@@ -123,7 +123,7 @@ configs_step() {
 
 zbspwm_step() {
 	release zbspwm
-	newer_build zbspwm bspc
+	newer_build zbspwm zbspc
 }
 
 znip_step() {
@@ -154,7 +154,7 @@ services_step() {
 	run sudo systemctl enable --now NetworkManager bluetooth docker earlyoom tailscaled fstrim.timer
 	run systemctl --user enable darkman
 	# Without zbspwm, river shows an empty screen that does nothing.
-	if command -v zbspwm >/dev/null && command -v bspc >/dev/null && [[ -x /usr/bin/zgreeter-session ]]; then
+	if command -v zbspwm >/dev/null && command -v zbspc >/dev/null && [[ -x /usr/bin/zgreeter-session ]]; then
 		# Not --now: the login screen takes over tty1, where this may be running.
 		run sudo systemctl enable greetd
 		info "The login screen starts at the next restart"

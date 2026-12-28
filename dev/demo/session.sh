@@ -11,7 +11,7 @@ darkman run &
 sleep 1
 darkman set dark
 sleep 5
-bspc desktop -f II
+zbspc desktop -f II
 sleep 2
 
 # press SECONDS ARGUMENTS: presses keys together with super, and waits.
@@ -49,9 +49,9 @@ sleep 0.6
 kill -INT "$recorder"
 # It only ends with the next picture, and nothing moves any more.
 while kill -0 "$recorder" 2>/dev/null; do
-	bspc desktop -f I
+	zbspc desktop -f I
 	sleep 0.2
-	bspc desktop -f II
+	zbspc desktop -f II
 	sleep 0.2
 done
 kill "$PPID"

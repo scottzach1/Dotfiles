@@ -28,8 +28,8 @@
     "group/desktops": {
         "orientation": "inherit",
         "modules": ["custom/desktop-1", "custom/desktop-2", "custom/desktop-3", "custom/desktop-4", "custom/desktop-5", "custom/desktop-6", "custom/desktop-7", "custom/desktop-8"],
-        "on-scroll-up": "bspc desktop -f prev.local",
-        "on-scroll-down": "bspc desktop -f next.local"
+        "on-scroll-up": "zbspc desktop -f prev.local",
+        "on-scroll-down": "zbspc desktop -f next.local"
     },
 
     "custom/layout": {
@@ -45,9 +45,9 @@
         "return-type": "json",
         "restart-interval": 1,
         "tooltip": false,
-        "on-click": "bspc desktop -f I",
-        "on-scroll-up": "bspc desktop -f prev.local",
-        "on-scroll-down": "bspc desktop -f next.local"
+        "on-click": "zbspc desktop -f I",
+        "on-scroll-up": "zbspc desktop -f prev.local",
+        "on-scroll-down": "zbspc desktop -f next.local"
     },
 
     // Terminal
@@ -56,9 +56,9 @@
         "return-type": "json",
         "restart-interval": 1,
         "tooltip": false,
-        "on-click": "bspc desktop -f II",
-        "on-scroll-up": "bspc desktop -f prev.local",
-        "on-scroll-down": "bspc desktop -f next.local"
+        "on-click": "zbspc desktop -f II",
+        "on-scroll-up": "zbspc desktop -f prev.local",
+        "on-scroll-down": "zbspc desktop -f next.local"
     },
 
     // Code
@@ -67,9 +67,9 @@
         "return-type": "json",
         "restart-interval": 1,
         "tooltip": false,
-        "on-click": "bspc desktop -f III",
-        "on-scroll-up": "bspc desktop -f prev.local",
-        "on-scroll-down": "bspc desktop -f next.local"
+        "on-click": "zbspc desktop -f III",
+        "on-scroll-up": "zbspc desktop -f prev.local",
+        "on-scroll-down": "zbspc desktop -f next.local"
     },
 
     // Git
@@ -78,9 +78,9 @@
         "return-type": "json",
         "restart-interval": 1,
         "tooltip": false,
-        "on-click": "bspc desktop -f IV",
-        "on-scroll-up": "bspc desktop -f prev.local",
-        "on-scroll-down": "bspc desktop -f next.local"
+        "on-click": "zbspc desktop -f IV",
+        "on-scroll-up": "zbspc desktop -f prev.local",
+        "on-scroll-down": "zbspc desktop -f next.local"
     },
 
     // Media
@@ -89,9 +89,9 @@
         "return-type": "json",
         "restart-interval": 1,
         "tooltip": false,
-        "on-click": "bspc desktop -f V",
-        "on-scroll-up": "bspc desktop -f prev.local",
-        "on-scroll-down": "bspc desktop -f next.local"
+        "on-click": "zbspc desktop -f V",
+        "on-scroll-up": "zbspc desktop -f prev.local",
+        "on-scroll-down": "zbspc desktop -f next.local"
     },
 
     // Download
@@ -100,9 +100,9 @@
         "return-type": "json",
         "restart-interval": 1,
         "tooltip": false,
-        "on-click": "bspc desktop -f VI",
-        "on-scroll-up": "bspc desktop -f prev.local",
-        "on-scroll-down": "bspc desktop -f next.local"
+        "on-click": "zbspc desktop -f VI",
+        "on-scroll-up": "zbspc desktop -f prev.local",
+        "on-scroll-down": "zbspc desktop -f next.local"
     },
 
     // Chat
@@ -111,9 +111,9 @@
         "return-type": "json",
         "restart-interval": 1,
         "tooltip": false,
-        "on-click": "bspc desktop -f VII",
-        "on-scroll-up": "bspc desktop -f prev.local",
-        "on-scroll-down": "bspc desktop -f next.local"
+        "on-click": "zbspc desktop -f VII",
+        "on-scroll-up": "zbspc desktop -f prev.local",
+        "on-scroll-down": "zbspc desktop -f next.local"
     },
 
     // Music
@@ -122,9 +122,9 @@
         "return-type": "json",
         "restart-interval": 1,
         "tooltip": false,
-        "on-click": "bspc desktop -f VIII",
-        "on-scroll-up": "bspc desktop -f prev.local",
-        "on-scroll-down": "bspc desktop -f next.local"
+        "on-click": "zbspc desktop -f VIII",
+        "on-scroll-up": "zbspc desktop -f prev.local",
+        "on-scroll-down": "zbspc desktop -f next.local"
     },
 
     // What is playing. The buttons come after the title, so that they stay in place when it

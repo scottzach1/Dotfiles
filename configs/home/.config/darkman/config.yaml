@@ -1,9 +1,9 @@
 # Light and dark theme, switched at sunrise and sunset. darkman runs the scripts in
 # ~/.local/share/{light,dark}-mode.d. Applications that follow the system do so by themselves.
 
-# Auckland. Change this to where you are.
-lat: -36.85
-lng: 174.76
+# Central Wellington. Change this to where you are.
+lat: -41.29
+lng: 174.78
 usegeoclue: false
 dbusserver: true
 portal: true

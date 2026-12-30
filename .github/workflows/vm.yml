@@ -1,0 +1,32 @@
+name: vm
+
+on:
+  pull_request:
+    paths: ["0_live_install.sh", "1_post_install.sh", "9_iso_rescue.sh", "lib.sh", "packages-*.lst", "dev/test/vm.*", ".github/workflows/vm.yml"]
+  schedule:
+    # Weekly, because Arch changes all the time.
+    - cron: "17 16 * * 6"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: vm-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  vm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # dev/drift.sh looks at the history.
+          fetch-depth: 0
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -qq --no-install-recommends qemu-system-x86 ovmf python3-pexpect libarchive-tools
+      # The installed system needs more space than is free.
+      - run: sudo chmod 666 /dev/kvm && sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc && df -h /
+      - run: dev/test/vm.sh

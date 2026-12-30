@@ -28,6 +28,10 @@ for ide in PyCharm "JetBrains Rider" WebStorm "IntelliJ IDEA"; do
 done
 bspc rule -a dev.deedles.Trayscale state=floating
 bspc rule -a znip-edit state=floating center=on
+# Windows that ask for a password: for administrator rights, and for the keyring and GnuPG.
+for prompt in polkit-gnome-authentication-agent-1 gcr-prompter; do
+	bspc rule -a "$prompt" state=floating center=on
+done
 # The video window of Chrome, which has no app id.
 bspc rule -a "*:*:Picture in picture" state=floating
 

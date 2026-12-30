@@ -51,6 +51,7 @@ libldac
 libnotify
 lshw
 lsof
+lua-language-server
 lvm2
 mako
 man-db
@@ -79,9 +80,7 @@ pre-commit
 pulseaudio
 pulseaudio-alsa
 pulseaudio-bluetooth
-python-black
 python-gobject
-python-tox
 qmk
 qpdf
 qt5ct
@@ -91,6 +90,7 @@ ripgrep
 river
 rofimoji
 rsync
+ruff
 rustup
 samba
 shfmt
@@ -114,6 +114,7 @@ ttf-dejavu
 ttf-firacode-nerd
 ttf-liberation
 tumbler
+ty
 unixodbc
 unrar
 unzip

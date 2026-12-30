@@ -1,0 +1,20 @@
+#!/bin/sh
+# Weekly ClamAV scan. Reports only: never moves or deletes anything.
+# Usage: clamav-scan DIR...   Results: journalctl -u clamav-scan
+out=$(mktemp) || exit 2
+trap 'rm -f "$out"' EXIT
+clamscan --recursive --infected --cross-fs=no --follow-dir-symlinks=0 --follow-file-symlinks=0 \
+	--exclude-dir='/\.cache/' "$@" >"$out" 2>&1
+rc=$?
+grep -vE 'Permission denied|Access denied|Can.t (open|access)|^WARNING: .*(Not supported|socket)' "$out"
+if grep -q ' FOUND$' "$out"; then
+	echo "RESULT: possible malware found, see the FOUND lines above"
+	command -v notify-send >/dev/null && notify-send -u critical "ClamAV: possible malware found" \
+		"$(grep ' FOUND$' "$out" | head -5)" 2>/dev/null
+	exit 1
+fi
+# clamscan returns 2 for unreadable files too; only fail if no scan happened
+if ! grep -q '^Scanned files: [1-9]' "$out"; then
+	echo "RESULT: scan did not run (clamscan exit $rc)"; exit 2
+fi
+echo "RESULT: clean (clamscan exit $rc)"

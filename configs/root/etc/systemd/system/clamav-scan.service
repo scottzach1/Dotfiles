@@ -1,0 +1,17 @@
+[Unit]
+Description=Weekly ClamAV scan (report only)
+After=network-online.target
+ConditionPathExistsGlob=/var/lib/clamav/daily.c[vl]d
+
+[Service]
+Type=oneshot
+User=zaci
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+ExecStart=/usr/local/bin/clamav-scan /home/zaci /opt /usr/local
+Nice=19
+IOSchedulingClass=idle
+CPUWeight=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes

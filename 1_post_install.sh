@@ -3,7 +3,7 @@
 cd "$(dirname "$0")" || exit
 source ./lib.sh
 
-STEPS=(packages vetaur configs zbspwm znip zgreeter ztt nvim services disk)
+STEPS=(packages vetaur configs zbspwm znip zgreeter ztt nvim services clamav disk)
 DRY_RUN=
 
 usage() {
@@ -20,6 +20,7 @@ usage() {
 		  ztt       Install the dictation tool and download its model
 		  nvim      Install the plugins of Neovim
 		  services  Enable the services and the login screen
+		  clamav    Scan downloads when they are opened, and everything once a week
 		  disk      Faster encryption on an SSD
 
 		--dry-run shows what would be done.
@@ -161,6 +162,26 @@ services_step() {
 	else
 		warn "zbspwm or zgreeter is not installed, so the login screen stays off. Run: $0 zbspwm zgreeter services"
 	fi
+}
+
+clamav_step() {
+	local conf=/etc/clamav/clamd.conf unit=/etc/systemd/system/clamav-scan.service
+	# Without its override, the package moves infected files away instead of blocking them.
+	[[ -n $DRY_RUN || -f /etc/systemd/system/clamav-clamonacc.service.d/override.conf ]] || die "Run this first: $0 configs"
+	run sudo pacman -S --needed clamav
+	[[ $USER == zaci ]] || run sudo sed -i "s/^User=.*/User=$USER/; s|/home/zaci|$HOME|" "$unit"
+	((UID == 1000)) || run sudo sed -i "s|/run/user/1000/|/run/user/$UID/|" "$unit"
+	mkdir -p "$HOME/Downloads"
+	if ! grep -qs '^OnAccessIncludePath' "$conf"; then
+		info "Blocking infected files in $HOME/Downloads"
+		run sudo sh -c "printf '%s\n' '' '# Files in this folder are scanned when they are opened. Infected ones do not open.' \
+			'OnAccessIncludePath $HOME/Downloads' 'OnAccessPrevention yes' 'OnAccessExcludeUname clamav' 'OnAccessMaxFileSize 100M' >>$conf"
+		run sudo systemctl try-restart clamav-daemon
+	fi
+	# The scanner does not start before it has the list of viruses. Later, clamav-freshclam updates it.
+	compgen -G "/var/lib/clamav/daily.c?d" >/dev/null || run sudo freshclam
+	run sudo systemctl daemon-reload
+	run sudo systemctl enable --now clamav-freshclam clamav-daemon clamav-clamonacc clamav-scan.timer
 }
 
 disk_step() {

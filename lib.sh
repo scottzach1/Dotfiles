@@ -24,7 +24,14 @@ confirm() {
 	[[ $answer =~ ^[Yy]$ ]]
 }
 
-online() { curl -sfI --max-time 10 https://archlinux.org >/dev/null || die "No internet connection. For Wi-Fi, run iwctl"; }
+# Asks two servers, because either can be down.
+online() {
+	local url
+	for url in https://geo.mirror.pkgbuild.com https://archlinux.org; do
+		curl -sfI --max-time 10 "$url" >/dev/null && return
+	done
+	die "No internet connection. For Wi-Fi, run iwctl"
+}
 
 # Package names from a list, without comments.
 packages() { sed 's/#.*//' "$@" | xargs -n1; }

@@ -76,7 +76,7 @@ class Machine:
         time.sleep(5)
         # The usual shell is fish, which draws its prompt with escape codes.
         self.qemu.sendline("exec bash --norc")
-        time.sleep(2)
+        self.wait(r"bash-[\d.]+\$ ")
         self.qemu.sendline("PS1='$ '; export PAGER=cat TERM=dumb; stty cols 200")
 
     def power_off(self, command="sudo poweroff"):
@@ -97,7 +97,7 @@ def install():
     vm.answer("archiso login:", "root", 600)
     time.sleep(5)
     vm.qemu.sendline("exec bash --norc --noprofile")
-    time.sleep(2)
+    vm.wait(r"bash-[\d.]+# ")
     say("the ISO has started")
     vm.run("mkdir /m && mount -t 9p -o trans=virtio,ro repo /m && cp -R /m /root/dotfiles && cd /root/dotfiles")
     vm.run("until curl -sfI https://archlinux.org >/dev/null; do sleep 2; done")

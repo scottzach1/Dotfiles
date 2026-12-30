@@ -1,5 +1,6 @@
 # Dictation. All settings are in docs/usage.md of ztt. `ztt reload` reads this again.
 max_seconds = 600  # ten minutes, which is the most
+volume_while_recording = 60  # turns down music and everything else, in percent
 
 # Names that the model should expect.
 vocabulary = [

@@ -43,7 +43,7 @@ super + alt + p
 
 # Lock the screen
 super + shift + x
-	timeout 1 ztt cancel; pidof hyprlock || hyprlock
+	timeout 1 ztt finish; pidof hyprlock || hyprlock
 
 # --- Windows ---
 

@@ -109,6 +109,8 @@ configs_step() {
 	fi
 	copy_tree configs/home "$HOME"
 	copy_tree configs/root "" sudo
+	# The folders in ~/.config/user-dirs.dirs. Some programs use the home folder if theirs is missing.
+	run mkdir -p "$HOME"/{Desktop,Documents,Downloads,Music,Pictures,Videos}
 	run fc-cache
 	run "$HOME/.config/waybar/hover/build.sh" || warn "Waybar will have no popups"
 	if [[ -d $HOME/.local/state/dotfiles-backup/$STAMP ]]; then

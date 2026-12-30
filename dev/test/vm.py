@@ -128,6 +128,8 @@ def install():
     assert code == 0, "0_live_install.sh failed"
     say("ok    0_live_install.sh")
 
+    # A restart would do this.
+    vm.run("vgchange -an vg0; cryptsetup close luks")
     # With the rescue script, let the installed system talk to this script.
     vm.start("./9_iso_rescue.sh")
     vm.answer("Enter passphrase for", DISK)

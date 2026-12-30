@@ -113,6 +113,7 @@ configs_step() {
 	run mkdir -p "$HOME"/{Desktop,Documents,Downloads,Music,Pictures,Videos}
 	run fc-cache
 	run "$HOME/.config/waybar/hover/build.sh" || warn "Waybar will have no popups"
+	run "$HOME/.config/zbspwm/browser.sh" --setup || warn "Links may open on another desktop. After you choose a browser, run: $0 configs"
 	if [[ -d $HOME/.local/state/dotfiles-backup/$STAMP ]]; then
 		info "The files that changed are kept in ~/.local/state/dotfiles-backup/$STAMP"
 	fi

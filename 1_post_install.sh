@@ -94,7 +94,7 @@ copy_tree() {
 		fi
 		mode=644
 		[[ -x $from/$file ]] && mode=755
-		"$@" install -Dm"$mode" "$from/$file" "$to/$file"
+		personal "$from/$file" | "$@" install -Dm"$mode" /dev/stdin "$to/$file"
 	done < <(find "$from" -type f -printf '%P\0')
 }
 
@@ -134,7 +134,6 @@ znip_step() {
 
 zgreeter_step() {
 	release zgreeter
-	[[ $USER == zaci ]] || run sudo sed -i "s/^user = .*/user = \"$USER\"/" /etc/greetd/zgreeter.toml
 	[[ -f /etc/greetd/zgreeter.png ]] || info "For a picture on the login screen, put a PNG at /etc/greetd/zgreeter.png"
 }
 
@@ -165,12 +164,10 @@ services_step() {
 }
 
 clamav_step() {
-	local conf=/etc/clamav/clamd.conf unit=/etc/systemd/system/clamav-scan.service
+	local conf=/etc/clamav/clamd.conf
 	# Without its override, the package moves infected files away instead of blocking them.
 	[[ -n $DRY_RUN || -f /etc/systemd/system/clamav-clamonacc.service.d/override.conf ]] || die "Run this first: $0 configs"
 	run sudo pacman -S --needed clamav
-	[[ $USER == zaci ]] || run sudo sed -i "s/^User=.*/User=$USER/; s|/home/zaci|$HOME|" "$unit"
-	((UID == 1000)) || run sudo sed -i "s|/run/user/1000/|/run/user/$UID/|" "$unit"
 	mkdir -p "$HOME/Downloads"
 	if ! grep -qs '^OnAccessIncludePath' "$conf"; then
 		info "Blocking infected files in $HOME/Downloads"

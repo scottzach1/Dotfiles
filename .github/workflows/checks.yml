@@ -42,3 +42,16 @@ jobs:
           persist-credentials: false
       # Always the newest Arch, which is what an installation gets.
       - run: docker run --rm -v "$PWD:/repo:ro" archlinux:base sh -c 'pacman -Sy >/dev/null && /repo/dev/packages.sh'
+
+  installer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # dev/drift.sh looks at the history.
+          fetch-depth: 0
+          persist-credentials: false
+      - run: dev/test/container.sh

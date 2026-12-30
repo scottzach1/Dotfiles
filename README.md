@@ -120,6 +120,9 @@ scans the home folder, and shows a message if it finds something. It never moves
 history. It downloads its own tools. GitHub runs it for every pull request, and once a week also checks
 that Arch still has every package in the lists.
 
+`dev/test/container.sh` runs the desktop installer on a clean Arch in a container, with the default answer
+to every question, and starts the desktop there. It needs Docker and takes a minute. GitHub runs it too.
+
 `dev/demo/record.sh` records the animation at the top, in a hidden session with an empty home folder.
 
 ## Author

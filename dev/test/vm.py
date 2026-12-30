@@ -156,7 +156,7 @@ def desktop():
     # One small package shows that paru works. The real ones take hours, and are not from Arch.
     vm.run("echo ntfsfixboot > packages-paru.lst")
     # Like a person who only presses Enter. The step "disk" asks for a password.
-    vm.run("steps=$(sed -n 's/^STEPS=(\\(.*\\) disk)$/\\1/p' 1_post_install.sh)")
+    vm.run("steps=$(sed -n 's/^STEPS=(\\(.*\\))$/\\1/p' 1_post_install.sh | sed 's/\\<disk\\>//')")
     vm.check("the steps are known", '[ -n "$steps" ]')
     vm.start("yes '' | ./1_post_install.sh $steps 2>&1 | tee ~/install.log | grep --line-buffered -aE '==>.*(Step|Done|stopped)'; (exit ${PIPESTATUS[1]})")
     step = ""
@@ -177,7 +177,7 @@ def desktop():
         failed.append("disk")
         print(output, flush=True)
     say(f"{'FAIL ' if code else 'ok   '} 1_post_install.sh")
-    vm.check("every package is installed", r"""bash -c '. ./lib.sh; pacman -Q $(packages packages-*.lst) >/dev/null'""")
+    vm.check("every package is installed", r"""bash -c '. ./lib.sh; pacman -Q paru $(packages packages-pacstrap.lst packages-pacman.lst) >/dev/null'""")
     vm.power_off()
 
 

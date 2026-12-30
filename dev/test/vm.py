@@ -147,9 +147,11 @@ def desktop():
     vm = Machine("desktop")
     vm.login()
     say("ok    the installed system starts")
-    vm.start("echo 'tester ALL=(ALL) NOPASSWD: ALL' | sudo tee /etc/sudoers.d/test")
+    # The last file wins, so this has to come after "wheel".
+    vm.start("echo 'tester ALL=(ALL) NOPASSWD: ALL' | sudo tee /etc/sudoers.d/zz-test")
     vm.answer("password for tester", USER)
     vm.end()
+    vm.check("sudo needs no password", "sudo -k; sudo -n true")
     vm.run("cd ~/Clone/Github/dotfiles")
     # One small package shows that paru works. The real ones take hours, and are not from Arch.
     vm.run("echo ntfsfixboot > packages-paru.lst")
@@ -157,7 +159,7 @@ def desktop():
     vm.start("yes '' | ./1_post_install.sh 2>&1 | tee ~/install.log | grep --line-buffered -aE '==>.*(Step|Done|stopped)'; (exit ${PIPESTATUS[1]})")
     step = ""
     while True:
-        match = vm.wait([r"Step: (\w+)", r"@@END@@(\d+)"], 3000)
+        match = vm.wait([r"Step: (\w+)\s", r"@@END@@(\d+)"], 3000)
         if vm.qemu.match_index == 1:
             break
         step = match.group(1)

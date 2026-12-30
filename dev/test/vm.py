@@ -155,8 +155,10 @@ def desktop():
     vm.run("cd ~/Clone/Github/dotfiles")
     # One small package shows that paru works. The real ones take hours, and are not from Arch.
     vm.run("echo ntfsfixboot > packages-paru.lst")
-    # Like a person who only presses Enter.
-    vm.start("yes '' | ./1_post_install.sh 2>&1 | tee ~/install.log | grep --line-buffered -aE '==>.*(Step|Done|stopped)'; (exit ${PIPESTATUS[1]})")
+    # Like a person who only presses Enter. The step "disk" asks for a password.
+    vm.run("steps=$(sed -n 's/^STEPS=(\\(.*\\) disk)$/\\1/p' 1_post_install.sh)")
+    vm.check("the steps are known", '[ -n "$steps" ]')
+    vm.start("yes '' | ./1_post_install.sh $steps 2>&1 | tee ~/install.log | grep --line-buffered -aE '==>.*(Step|Done|stopped)'; (exit ${PIPESTATUS[1]})")
     step = ""
     while True:
         match = vm.wait([r"Step: (\w+)\s", r"@@END@@(\d+)"], 3000)
@@ -168,7 +170,13 @@ def desktop():
         say(f"FAIL  1_post_install.sh, in the step {step}")
         print(vm.run("tail -n 60 ~/install.log")[1], flush=True)
         sys.exit(1)
-    say("ok    1_post_install.sh")
+    vm.start("./1_post_install.sh disk")
+    vm.answer("Enter passphrase", DISK)
+    code, output = vm.end()
+    if code:
+        failed.append("disk")
+        print(output, flush=True)
+    say(f"{'FAIL ' if code else 'ok   '} 1_post_install.sh")
     vm.check("every package is installed", r"""bash -c '. ./lib.sh; pacman -Q $(packages packages-*.lst) >/dev/null'""")
     vm.power_off()
 
@@ -185,9 +193,10 @@ def result():
     vm.check("ClamAV runs", "systemctl is-active clamav-daemon clamav-clamonacc clamav-freshclam clamav-scan.timer")
     # A harmless file that every scanner reports. In two parts, or they would report this script too.
     vm.run(r"""printf '%s%s' 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-' 'STANDARD-ANTIVIRUS-TEST-FILE!$H+H*' > ~/Downloads/virus""")
-    vm.run("echo fine > ~/Downloads/file; until journalctl -b -u clamav-daemon | grep -q 'Self checking'; do sleep 2; done; sleep 5")
+    vm.run("echo fine > ~/Downloads/file")
+    # The scanner needs a while to load the list of viruses.
+    vm.check("ClamAV blocks an infected file", "for i in {1..60}; do cat ~/Downloads/virus || break; sleep 2; done; ! cat ~/Downloads/virus", 200)
     vm.check("ClamAV lets other files open", "cat ~/Downloads/file")
-    vm.check("ClamAV blocks an infected file", "! cat ~/Downloads/virus")
     vm.power_off()
 
 

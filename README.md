@@ -51,6 +51,13 @@ erases it. The result is an encrypted disk with room to hibernate, and a user wi
 
 Restart again to see the login screen.
 
+**3. Choose more programs**, if you want any. This shows a list of the large ones, such as the
+IDEs of JetBrains, and installs what you pick:
+
+```shell
+~/Clone/Github/dotfiles/2_extras.py
+```
+
 ### Later
 
 `1_post_install.sh` is safe to run again. Files that it replaces are kept in
@@ -66,7 +73,7 @@ repository, and changes nothing.
 | `./9_iso_rescue.sh` | From the ISO: open the installed system to repair it |
 
 The packages are in `packages-pacstrap.lst` (base system), `packages-pacman.lst` and
-`packages-paru.lst` (AUR). Before paru builds one from the AUR,
+`packages-paru.lst` (AUR). The optional ones are in `packages-extra.lst`. Before paru builds one from the AUR,
 [vetaur](https://github.com/scottzach1/vetaur) has Claude Code review it, which needs you to be signed in to
 `claude`. The configuration is in `configs/home` and `configs/root`, with the
 same paths as on the computer.

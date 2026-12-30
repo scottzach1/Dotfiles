@@ -108,6 +108,12 @@ coordinates in `~/.config/darkman/config.yaml`. `darkman toggle` switches by han
   hyprlock, GTK and the wallpaper. Ghostty and Chrome follow the system setting themselves
 - `awww` draws the wallpaper. Change the picture on the last line of each script
 
+### Viruses
+
+ClamAV scans files in `~/Downloads` when they are opened, and blocks infected ones. Every Sunday it
+scans the home folder, and shows a message if it finds something. It never moves or deletes a file.
+`journalctl -u clamav-scan` shows the results. It uses about 1 GB of memory.
+
 ## Checks
 
 `dev/check.sh` checks the scripts, the settings and the workflows, and looks for secrets in the whole

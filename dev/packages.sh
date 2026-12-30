@@ -17,10 +17,14 @@ for list in packages-pacstrap.lst packages-pacman.lst; do
 	done
 done
 
-mapfile -t names < <(packages packages-paru.lst)
+# The optional ones can come from either.
+mapfile -t names < <(
+	packages packages-paru.lst
+	packages packages-extra.lst | grep -vxF -f <(echo "$available")
+)
 answer=$(curl -sSf --retry 3 --get "${names[@]/#/--data-urlencode=arg[]=}" https://aur.archlinux.org/rpc/v5/info)
 for name in "${names[@]}"; do
-	grep -qF "\"Name\":\"$name\"" <<<"$answer" || missing packages-paru.lst "$name"
+	grep -qF "\"Name\":\"$name\"" <<<"$answer" || missing "packages-paru.lst or packages-extra.lst" "$name"
 done
 
 ((failed)) || echo "Every package exists"

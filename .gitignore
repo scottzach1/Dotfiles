@@ -2,3 +2,4 @@
 /.idea/
 *.log
 omf-install
+__pycache__/

@@ -10,7 +10,6 @@ bun
 cage
 csvlens
 darkman
-dnsmasq
 docker
 docker-buildx
 docker-compose
@@ -28,7 +27,6 @@ fuzzel
 fzf
 gdb
 ghostty
-gimp
 git
 github-cli
 gnome-keyring
@@ -51,7 +49,6 @@ imagemagick
 jq
 libldac
 libnotify
-libvirt
 lshw
 lsof
 lvm2
@@ -85,7 +82,6 @@ pulseaudio-bluetooth
 python-black
 python-gobject
 python-tox
-qemu-full
 qmk
 qpdf
 qt5ct
@@ -98,12 +94,10 @@ rsync
 rustup
 samba
 shfmt
-signal-desktop
 slurp
 sof-firmware
 sshfs
 strace
-swtpm
 tailscale
 testdisk
 thunar
@@ -124,8 +118,6 @@ unixodbc
 unrar
 unzip
 uv
-virt-manager
-vlc
 vulkan-headers
 waybar
 wget

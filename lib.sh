@@ -32,6 +32,16 @@ packages() { sed 's/#.*//' "$@" | xargs -n1; }
 # The partitions of a disk, in order: /dev/sda1, or /dev/nvme0n1p1.
 partitions() { lsblk -lnpo NAME,TYPE "$1" | awk '$2 == "part" { print $1 }' | sort -V; }
 
+# personal FILE: prints a file of configs/, with this user in place of zaci where it matters.
+personal() {
+	case $1 in
+	*/greetd/zgreeter.toml | */clamav-scan.service)
+		sed "s|/home/zaci|$HOME|; s/^\(user = \"\|User=\)zaci/\1$USER/; s|/run/user/1000/|/run/user/$UID/|" "$1"
+		;;
+	*) cat "$1" ;;
+	esac
+}
+
 # Whether an installed file matches the one in configs/. Light and dark mode change some files,
 # which match in either mode.
 same_config() {
@@ -46,6 +56,6 @@ same_config() {
 		return 1
 		;;
 	*/gtk-3.0/settings.ini) cmp -s <(grep -vE "$theme" "$1") <(grep -vE "$theme" "$2") ;;
-	*) return 1 ;;
+	*) cmp -s <(personal "$1") "$2" ;;
 	esac
 }

@@ -37,6 +37,9 @@ for name in ("packages-pacman.lst", "packages-paru.lst", "packages-pacstrap.lst"
         if package in seen and path.stem != "packages-pacstrap":
             errors.append(f"{path}: {package} is already in {seen[package]}")
         seen[package] = path
+for package in re.sub(r"#.*", "", Path("packages-extra.lst").read_text()).split():
+    if package in seen:
+        errors.append(f"packages-extra.lst: {package} is already in {seen[package]}")
 
 for link in re.findall(r"\]\((?!https?:|#)([^)]+)\)", Path("README.md").read_text()):
     if not Path(link).exists():

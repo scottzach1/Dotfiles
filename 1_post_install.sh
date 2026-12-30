@@ -209,3 +209,4 @@ for step in "${steps[@]}"; do
 done
 trap - EXIT
 info "Done"
+info "For more programs, such as the IDEs of JetBrains, run: ./2_extras.py"

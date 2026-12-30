@@ -1,0 +1,19 @@
+# What ./2_extras.py offers, from Arch or the AUR. Several packages on one line belong together.
+# After the # are a description and the size once installed.
+
+## JetBrains
+pycharm                 # Python IDE, 4.2 GB
+rider                   # .NET IDE, 8.0 GB
+webstorm webstorm-jre   # JavaScript IDE, 3.7 GB
+
+## Editors
+visual-studio-code-bin  # Visual Studio Code, 1.0 GB
+
+## Pictures, music and messages
+gimp                    # Image editor, 0.2 GB
+vlc                     # Media player, 0.1 GB
+spotify                 # Music, 0.4 GB
+signal-desktop          # Messages, 0.4 GB
+
+## Virtual machines
+virt-manager qemu-full libvirt dnsmasq swtpm # Run other systems in a window, 1.0 GB

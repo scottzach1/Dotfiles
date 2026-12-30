@@ -30,7 +30,7 @@ step() {
 }
 
 # Enough for the steps to run without the packages step, which downloads gigabytes.
-pacman -Syu --noconfirm --needed git sudo fontconfig gcc neovim nodejs unzip ripgrep tree-sitter-cli >/tmp/setup.log 2>&1 ||
+pacman -Syu --noconfirm --needed git sudo fontconfig gcc neovim nodejs unzip ripgrep tree-sitter-cli uv >/tmp/setup.log 2>&1 ||
 	{ fail "set up the container" /tmp/setup.log && exit 1; }
 useradd --create-home tester
 echo 'tester ALL=(ALL) NOPASSWD: ALL' >/etc/sudoers.d/tester
@@ -40,7 +40,11 @@ chown -R tester: /home/tester/dotfiles
 ln -s /usr/bin/true /usr/local/bin/systemctl
 
 # With --print, pacman stops at conflicts between packages, but downloads nothing.
-mapfile -t names < <(packages /repo/packages-pacstrap.lst /repo/packages-pacman.lst)
+mapfile -t names < <(
+	packages /repo/packages-pacstrap.lst /repo/packages-pacman.lst
+	# Of the optional ones, those that do not come from the AUR.
+	packages /repo/packages-extra.lst | grep -xF -f <(pacman -Slq)
+)
 check "the packages go together" pacman -S --print --noconfirm "${names[@]}" nvidia-open nvidia-utils amd-ucode intel-ucode
 
 # Not ztt, which downloads a model of 700 MB.
@@ -56,6 +60,8 @@ else
 fi
 as_user dev/drift.sh >/tmp/drift.log
 if grep -q "Everything is the same" /tmp/drift.log; then ok "no drift"; else fail "no drift" /tmp/drift.log; fi
+
+check "the optional programs" as_user dev/test/extras.py
 
 # The desktop, on a screen that nobody sees.
 cat >/tmp/desktop.sh <<'EOF'

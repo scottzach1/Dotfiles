@@ -1,14 +1,13 @@
 7zip
 alsa-utils
 awww
-azure-cli
 bind
 blueman
 bluez
 bluez-utils
 brightnessctl
+bun
 cage
-chromium
 csvlens
 darkman
 dnsmasq
@@ -33,6 +32,7 @@ gimp
 git
 github-cli
 gnome-keyring
+go
 gparted
 greetd
 greetd-tuigreet
@@ -40,7 +40,6 @@ grim
 gspell
 gtk-layer-shell
 gtk4
-gtk4-docs
 gvfs
 gvfs-mtp
 gvfs-smb
@@ -49,7 +48,6 @@ hwinfo
 hypridle
 hyprlock
 imagemagick
-inkscape
 jq
 libldac
 libnotify
@@ -70,9 +68,7 @@ network-manager-applet
 networkmanager
 nmap
 ntfs-3g
-nvm
 nwg-look
-obsidian
 os-prober
 papirus-icon-theme
 parallel
@@ -86,10 +82,8 @@ pre-commit
 pulseaudio
 pulseaudio-alsa
 pulseaudio-bluetooth
-pyenv
 python-black
 python-gobject
-python-pipx
 python-tox
 qemu-full
 qmk
@@ -111,7 +105,6 @@ sshfs
 strace
 swtpm
 tailscale
-terraform
 testdisk
 thunar
 thunar-archive-plugin
@@ -137,7 +130,6 @@ vulkan-headers
 waybar
 wget
 whois
-wireshark-qt
 wl-clipboard
 wlopm
 wlr-randr

@@ -42,7 +42,7 @@ partitions() { lsblk -lnpo NAME,TYPE "$1" | awk '$2 == "part" { print $1 }' | so
 # personal FILE: prints a file of configs/, with this user in place of zaci where it matters.
 personal() {
 	case $1 in
-	*/greetd/zgreeter.toml | */clamav-scan.service)
+	*/greetd/zgreeter.toml | */clamav-scan.service | */google-chrome.desktop)
 		sed "s|/home/zaci|$HOME|; s/^\(user = \"\|User=\)zaci/\1$USER/; s|/run/user/1000/|/run/user/$UID/|" "$1"
 		;;
 	*) cat "$1" ;;

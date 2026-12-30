@@ -100,7 +100,7 @@ def install():
     vm.wait(r"bash-[\d.]+# ")
     say("the ISO has started")
     vm.run("mkdir /m && mount -t 9p -o trans=virtio,ro repo /m && cp -R /m /root/dotfiles && cd /root/dotfiles")
-    vm.run("until curl -sfI https://archlinux.org >/dev/null; do sleep 2; done")
+    vm.check("the internet works", "for i in {1..20}; do (. ./lib.sh; online) && break; sleep 2; done", 500)
     # pacstrap needs the keys of the packages, which the ISO prepares while it starts.
     vm.run("systemctl is-active --wait pacman-init.service; until [ -s /etc/pacman.d/gnupg/trustdb.gpg ]; do sleep 1; done")
 

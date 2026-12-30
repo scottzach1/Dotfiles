@@ -29,27 +29,21 @@ return {
         Lua = {
           workspace = { checkThirdParty = false },
           telemetry = { enable = false },
+          -- It would move things around in these files when they are saved
+          format = { enable = false },
           diagnostics = { globals = { 'vim', 'Snacks' } },
         },
       },
     })
 
-    vim.lsp.config('basedpyright', {
-      settings = {
-        basedpyright = {
-          analysis = { typeCheckingMode = 'standard', autoImportCompletions = true },
-        },
-      },
-    })
-
-    -- basedpyright shows the documentation, and ruff the lint errors
+    -- ty shows the documentation, and ruff the lint errors
     vim.lsp.config('ruff', {
       on_attach = function(client)
         client.server_capabilities.hoverProvider = false
       end,
     })
 
-    vim.lsp.enable({ 'lua_ls', 'vtsls', 'basedpyright', 'ruff' })
+    vim.lsp.enable({ 'lua_ls', 'vtsls', 'ty', 'ruff' })
 
     vim.api.nvim_create_autocmd('LspAttach', {
       callback = function(ev)

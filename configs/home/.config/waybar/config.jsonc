@@ -19,8 +19,8 @@
         "custom/disk-io",
         "disk",
         "memory",
-        "custom/cpucores",
-        "cpu",
+        "custom/cpu",
+        "custom/gpu",
         "temperature",
         "tray",
         "clock"
@@ -184,7 +184,7 @@
     "cffi/hover": {
         "module_path": ".local/lib/waybar/hover.so",
         "command": "exec ~/.config/waybar/scripts/popups.py",
-        "names": "media clock pulseaudio network memory custom-cpucores cpu temperature disk custom-disk-io custom-llm-claude custom-llm-antigravity custom-llm-openai"
+        "names": "media clock pulseaudio network memory custom-cpu custom-gpu temperature disk custom-disk-io custom-llm-claude custom-llm-antigravity custom-llm-openai"
     },
 
     // How much of the limits of each LLM is used. Click to refresh. Hidden when signed out.
@@ -266,19 +266,22 @@
         "on-click": "ghostty -e htop"
     },
 
-    "custom/cpucores": {
-        "exec": "~/.config/waybar/scripts/cpu-cores.sh",
+    // How busy the CPU is, and each of its cores
+    "custom/cpu": {
+        "exec": "~/.config/waybar/scripts/cpu.sh",
+        "return-type": "json",
         "interval": 2,
         "tooltip": false,
         "on-click": "ghostty -e htop"
     },
 
-    "cpu": {
-        "interval": 2,
-        "format": " {usage}%",
-        "states": { "warning": 70, "critical": 90 },
+    // How busy the NVIDIA GPU is, its memory and its temperature. Hidden without one.
+    "custom/gpu": {
+        "exec": "~/.config/waybar/scripts/gpu.sh",
+        "return-type": "json",
         "tooltip": false,
-        "on-click": "ghostty -e htop"
+        "restart-interval": 10,
+        "on-click": "ghostty -e watch -n 2 nvidia-smi"
     },
 
     // The sensor of an AMD CPU. Without a name, Waybar shows the one of the motherboard.

@@ -36,13 +36,12 @@ window#waybar {
 /* Modules on the right */
 #custom-llm-claude, #custom-llm-antigravity, #custom-llm-openai,
 #custom-updates, #custom-tailscale, #network, #pulseaudio,
-#custom-disk-io, #disk, #memory, #custom-cpucores, #cpu, #temperature, #clock {
+#custom-disk-io, #disk, #memory, #custom-cpu, #custom-gpu, #temperature, #clock {
     margin: 4px 3px;
     padding: 0 12px;
     border-radius: 8px;
 }
 
-#custom-cpucores { background: @mauve; color: @base; padding: 0 8px; }
 #tray { margin: 4px 3px; padding: 0 8px; }
 
 #custom-llm-claude, #custom-llm-antigravity, #custom-llm-openai { background: @surface0; color: @text; }
@@ -75,10 +74,13 @@ window#waybar {
 #custom-media-play-pause { color: @mauve; }
 #custom-media-previous.disabled, #custom-media-next.disabled { color: @overlay; }
 
-/* The states of the CPU are in config.jsonc. */
-#cpu            { background: @mauve;  color: @base; }
-#cpu.warning    { background: @yellow; color: @base; }
-#cpu.critical   { background: @red;    color: @base; }
+#custom-cpu          { background: @mauve;  color: @base; }
+#custom-cpu.warning  { background: @yellow; color: @base; }
+#custom-cpu.critical { background: @red;    color: @base; }
+
+#custom-gpu          { background: @pink;   color: @base; }
+#custom-gpu.warning  { background: @yellow; color: @base; }
+#custom-gpu.critical { background: @red;    color: @base; }
 
 #temperature          { background: @surface0; color: @text; }
 #temperature.critical { background: @red;       color: @base; }

@@ -217,20 +217,20 @@ class Drawing(Gtk.DrawingArea):
 
 
 class Graph(Drawing):
-    """The last minute of two speeds."""
+    """The last minute of one or two numbers."""
 
-    def __init__(self, floor):
+    def __init__(self, floor, lines=2):
         self.floor = floor  # The top of the graph is never lower, so that nearly nothing looks like it
-        self.past = deque([(0, 0)] * 60, maxlen=60)
+        self.past = deque([(0,) * lines] * 60, maxlen=60)
         super().__init__(320, 56, self.paint)
 
-    def push(self, *speeds):
-        self.past.append(speeds)
+    def push(self, *numbers):
+        self.past.append(numbers)
         self.queue_draw()
 
     def paint(self, _, cr, width, height):
         top = max(self.floor, *(max(p) for p in self.past))
-        for i, name in ((1, "peach"), (0, "mauve")):
+        for i, name in ((1, "peach"), (0, "mauve"))[-len(self.past[0]):]:
             points = [(n * width / (len(self.past) - 1), height - 2 - p[i] / top * (height - 4))
                       for n, p in enumerate(self.past)]
             cr.move_to(*points[0])
@@ -654,6 +654,73 @@ class Cpu(Top):
                 cr.fill()
 
 
+class Gpu(Top):
+    """The first NVIDIA GPU."""
+
+    FIELDS = ("name", "utilization.gpu", "temperature.gpu", "clocks.gr", "power.draw", "power.limit", "fan.speed",
+              "memory.used", "memory.total")
+
+    def __init__(self):
+        super().__init__()
+        self.name = label(style="title", width=24)
+        self.usage = label(style="big")
+        self.facts = label(style="dim", align=1.0)
+        self.facts.set_justify(Gtk.Justification.RIGHT)
+        self.graph = Graph(1, lines=1)
+        self.memory, self.gauge = label(), Gauge(critical=0.95)
+        self.add(self.name, row(self.usage, self.facts), self.graph, row(label("Memory", "dim"), self.memory),
+                 self.gauge, Gtk.Separator())
+        self.add_list()
+        self.tick()
+
+    def tick(self):
+        found = run("nvidia-smi", "--id=0", f"--query-gpu={','.join(self.FIELDS)}", "--format=csv,noheader,nounits")
+        values = found.strip().split(", ")
+        if len(values) != len(self.FIELDS):
+            raise Gone("the GPU does not answer")
+        name, *rest = values
+        # Not every GPU has all of them, such as a fan.
+        busy, degrees, mhz, watts, limit, fan, used, total = (
+            float(v) if re.fullmatch(r"[\d.]+", v) else None for v in rest)
+
+        def line(*facts):
+            return "  ".join(text.format(value) for text, value in facts if value is not None)
+
+        self.name.set_text(name.replace("NVIDIA ", ""))
+        self.usage.set_text("…" if busy is None else f"{busy:.0f}%")
+        power = "{:.0f} W" if limit is None else f"{{:.0f}} of {limit:.0f} W"
+        self.facts.set_text(line(("{:.0f}°", degrees), ("{:.0f} MHz", mhz)) + "\n"
+                            + line(("fan {:.0f}%", fan), (power, watts)))
+        self.graph.push((busy or 0) / 100)
+        if used is not None and total:
+            self.memory.set_text(f"{used / 1024:.1f}G of {total / 1024:.1f}G")
+            self.gauge.set(used / total)
+        self.show_processes()
+
+    def show_processes(self):
+        """Those with the most memory, and how much they use the GPU."""
+        memory, usage = Counter(), Counter()
+        columns = []
+        for text in run("nvidia-smi", "pmon", "--id", "0", "-c", "1", "-s", "um").splitlines():
+            fields = text.split()
+            if text.startswith("#"):
+                columns = columns or [f.lower() for f in fields[1:]]
+                continue
+            process = dict(zip(columns, fields, strict=False))
+            pid = process.get("pid", "-")
+            if pid == "-":
+                continue  # Nothing uses it
+            name = read(f"/proc/{pid}/comm") or process["command"]
+            memory[name] += int(process["fb"]) if process["fb"].isdigit() else 0
+            usage[name] += int(process["sm"]) if process["sm"].isdigit() else 0
+        top = memory.most_common(len(self.lines))
+        for i, (name, value) in enumerate(self.lines):
+            process, mib = top[i] if i < len(top) else ("", 0)
+            name.set_text(process)
+            busy = f"{usage[process]}%  " if usage[process] else ""
+            value.set_text(f"{busy}{mib / 1024:.1f}G" if process else "")
+
+
 class Memory(Top):
     every = 2000
 
@@ -944,8 +1011,8 @@ VIEWS = {
     "clock": Calendar,
     "pulseaudio": Volume,
     "network": Network,
-    "custom-cpucores": Cpu,
-    "cpu": Cpu,
+    "custom-cpu": Cpu,
+    "custom-gpu": Gpu,
     "temperature": Temperatures,
     "memory": Memory,
     "disk": Disks,

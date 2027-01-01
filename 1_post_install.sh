@@ -3,7 +3,7 @@
 cd "$(dirname "$0")" || exit
 source ./lib.sh
 
-STEPS=(packages vetaur configs zbspwm znip zgreeter ztt nvim services clamav disk)
+STEPS=(packages vetaur configs zbspwm znip zgreeter ztt nvim services clamav disk aur)
 DRY_RUN=
 
 usage() {
@@ -11,7 +11,7 @@ usage() {
 		Usage: ./1_post_install.sh [--dry-run] [step...]
 
 		Runs all the steps, or only the ones you name:
-		  packages  Install paru and the packages in packages-*.lst
+		  packages  Install paru, the packages of Arch, and Claude Code
 		  vetaur    Install the check of AUR packages, which paru runs before each build
 		  configs   Copy configs/ to ~ and /. Changed files are backed up first
 		  zbspwm    Install the window manager
@@ -22,6 +22,7 @@ usage() {
 		  services  Enable the services and the login screen
 		  clamav    Scan downloads when they are opened, and everything once a week
 		  disk      Faster encryption on an SSD
+		  aur       Install the packages of the AUR. Needs you to be signed in to claude
 
 		--dry-run shows what would be done.
 	EOF
@@ -30,7 +31,7 @@ usage() {
 run() { if [[ -n $DRY_RUN ]]; then echo "  $*"; else "$@"; fi; }
 
 packages_step() {
-	local list aur name
+	local list name
 	local known=() gone=()
 	online
 	run sudo pacman -Syu --needed base-devel git pciutils rustup
@@ -51,8 +52,8 @@ packages_step() {
 	((${#gone[@]} == 0)) || warn "No longer in Arch, so skipped: ${gone[*]}"
 	run sudo pacman -S --needed "${known[@]}"
 
-	mapfile -t aur < <(packages packages-paru.lst)
-	run paru -S --needed "${aur[@]}"
+	# vetaur reviews what comes from the AUR with Claude Code, so nothing can review this one.
+	[[ -x /usr/bin/claude ]] || run paru -S --needed claude-code
 }
 
 # release NAME [ARCHITECTURE]: installs one of my own programs from its latest release on GitHub.
@@ -188,6 +189,18 @@ disk_step() {
 	[[ -e /dev/mapper/luks ]] || return 0
 	info "Enter the password of the disk"
 	run sudo cryptsetup refresh --perf-no_read_workqueue --perf-no_write_workqueue --allow-discards --persistent luks
+}
+
+# The last step, because signing in needs a browser, and so the desktop.
+aur_step() {
+	local list
+	if [[ -z $DRY_RUN ]] && ! /usr/bin/claude auth status >/dev/null 2>&1; then
+		warn "The packages of the AUR are not installed yet, because vetaur reviews them with Claude Code."
+		warn "Restart, sign in with: claude auth login. Then run: $0 aur"
+		return
+	fi
+	mapfile -t list < <(packages packages-paru.lst)
+	run paru -S --needed "${list[@]}"
 }
 
 ((EUID != 0)) || die "Run this as your own user, not as root"

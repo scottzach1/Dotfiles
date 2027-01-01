@@ -49,7 +49,16 @@ erases it. The result is an encrypted disk with room to hibernate, and a user wi
 ~/Clone/Github/dotfiles/1_post_install.sh
 ```
 
-Restart again to see the login screen.
+Restart again to see the login screen. Then open a terminal with `super + enter`, sign in to
+Claude, and install the packages of the AUR:
+
+```shell
+claude auth login
+~/Clone/Github/dotfiles/1_post_install.sh aur
+```
+
+They come last because [vetaur](https://github.com/scottzach1/vetaur) has Claude Code review each
+one before paru builds it. Only paru and Claude Code itself are installed without a review.
 
 **3. Choose more programs**, if you want any. This shows a list of the large ones, such as the
 IDEs of JetBrains, and installs what you pick:

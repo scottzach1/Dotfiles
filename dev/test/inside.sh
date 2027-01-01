@@ -48,7 +48,7 @@ mapfile -t names < <(
 check "the packages go together" pacman -S --print --noconfirm "${names[@]}" nvidia-open nvidia-utils amd-ucode intel-ucode
 
 # Not ztt, which downloads a model of 700 MB.
-for name in vetaur configs zbspwm znip zgreeter nvim services clamav; do
+for name in vetaur configs zbspwm znip zgreeter nvim services clamav aur; do
 	if step "$name"; then ok "step $name"; else fail "step $name" "/tmp/$name.log"; fi
 done
 

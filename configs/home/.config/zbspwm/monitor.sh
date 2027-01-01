@@ -11,3 +11,10 @@ wlr-randr --json | jq -r '.[] | .name as $name
 		pidof -q hyprlock && wlr-randr --output "$name" --off
 		wlr-randr --output "$name" --on --mode "$mode"
 	done
+
+# The Dell S2725QC is 4K at 27 inches, so everything on it is too small. Others keep their scale.
+wlr-randr --json | jq -r '.[] | select(.enabled and .model == "DELL S2725QC" and .scale != 1.5) | .name' |
+	while read -r name; do
+		echo "monitor: $name scale 1.5"
+		wlr-randr --output "$name" --scale 1.5
+	done

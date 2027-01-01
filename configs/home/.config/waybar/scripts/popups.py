@@ -11,6 +11,7 @@ import datetime
 import json
 import os
 import re
+import shutil
 import socket
 import subprocess
 import sys
@@ -654,51 +655,24 @@ class Cpu(Top):
                 cr.fill()
 
 
-class Gpu(Top):
+class Nvidia:
     """The first NVIDIA GPU."""
 
     FIELDS = ("name", "utilization.gpu", "temperature.gpu", "clocks.gr", "power.draw", "power.limit", "fan.speed",
               "memory.used", "memory.total")
 
-    def __init__(self):
-        super().__init__()
-        self.name = label(style="title", width=24)
-        self.usage = label(style="big")
-        self.facts = label(style="dim", align=1.0)
-        self.facts.set_justify(Gtk.Justification.RIGHT)
-        self.graph = Graph(1, lines=1)
-        self.memory, self.gauge = label(), Gauge(critical=0.95)
-        self.add(self.name, row(self.usage, self.facts), self.graph, row(label("Memory", "dim"), self.memory),
-                 self.gauge, Gtk.Separator())
-        self.add_list()
-        self.tick()
-
-    def tick(self):
+    def facts(self):
+        """Its name and the numbers of FIELDS. Memory is in MiB. None is a number that it does not have."""
         found = run("nvidia-smi", "--id=0", f"--query-gpu={','.join(self.FIELDS)}", "--format=csv,noheader,nounits")
         values = found.strip().split(", ")
         if len(values) != len(self.FIELDS):
             raise Gone("the GPU does not answer")
         name, *rest = values
         # Not every GPU has all of them, such as a fan.
-        busy, degrees, mhz, watts, limit, fan, used, total = (
-            float(v) if re.fullmatch(r"[\d.]+", v) else None for v in rest)
+        return name.replace("NVIDIA ", ""), *(float(v) if re.fullmatch(r"[\d.]+", v) else None for v in rest)
 
-        def line(*facts):
-            return "  ".join(text.format(value) for text, value in facts if value is not None)
-
-        self.name.set_text(name.replace("NVIDIA ", ""))
-        self.usage.set_text("…" if busy is None else f"{busy:.0f}%")
-        power = "{:.0f} W" if limit is None else f"{{:.0f}} of {limit:.0f} W"
-        self.facts.set_text(line(("{:.0f}°", degrees), ("{:.0f} MHz", mhz)) + "\n"
-                            + line(("fan {:.0f}%", fan), (power, watts)))
-        self.graph.push((busy or 0) / 100)
-        if used is not None and total:
-            self.memory.set_text(f"{used / 1024:.1f}G of {total / 1024:.1f}G")
-            self.gauge.set(used / total)
-        self.show_processes()
-
-    def show_processes(self):
-        """Those with the most memory, and how much they use the GPU."""
+    def processes(self):
+        """The memory in MiB of each program, and how much it uses the GPU in percent."""
         memory, usage = Counter(), Counter()
         columns = []
         for text in run("nvidia-smi", "pmon", "--id", "0", "-c", "1", "-s", "um").splitlines():
@@ -713,11 +687,121 @@ class Gpu(Top):
             name = read(f"/proc/{pid}/comm") or process["command"]
             memory[name] += int(process["fb"]) if process["fb"].isdigit() else 0
             usage[name] += int(process["sm"]) if process["sm"].isdigit() else 0
+        return memory, usage
+
+
+class Amd:
+    """The AMD GPU with the most memory, as in gpu.sh. Its driver tells everything in files."""
+
+    def __init__(self):
+        cards = [p.parent for p in Path("/sys/class/drm").glob("card*/device/gpu_busy_percent")
+                 if read(p.parent / "vendor") == "0x1002"]
+        if not cards:
+            raise Gone("there is no AMD GPU")
+        self.card = max(cards, key=lambda c: int(read(c / "mem_info_vram_total", "0")))
+        self.sensors = next(self.card.glob("hwmon/hwmon*"), self.card)
+        self.address = self.card.resolve().name  # Such as 0000:0b:00.0
+        self.name = self.find_name()
+        self.last = {}
+        self.last_time = 0.0
+
+    def find_name(self):
+        """Mesa has a list of them: device, revision, name."""
+        ids = [read(self.card / part).removeprefix("0x").upper().zfill(size)
+               for part, size in (("device", 4), ("revision", 2))]
+        for line in read("/usr/share/libdrm/amdgpu.ids").splitlines():
+            fields = [f.strip() for f in line.split(",", 2)]
+            if fields[:2] == ids:
+                return fields[2].replace("AMD ", "")
+        return "AMD GPU"
+
+    def facts(self):
+        """The same as of Nvidia."""
+        def number(path, unit=1):
+            text = read(path)
+            return int(text) / unit if text.isdigit() else None
+
+        busy = number(self.card / "gpu_busy_percent")
+        if busy is None:
+            raise Gone("the GPU does not answer")
+        hwmon = self.sensors
+        watts = number(hwmon / "power1_average", 1e6)
+        if watts is None:
+            watts = number(hwmon / "power1_input", 1e6)  # Newer ones have this instead
+        fan, full = number(hwmon / "pwm1"), number(hwmon / "pwm1_max")
+        return (self.name, busy, number(hwmon / "temp1_input", 1000), number(hwmon / "freq1_input", 1e6), watts,
+                number(hwmon / "power1_cap", 1e6), fan / full * 100 if fan is not None and full else None,
+                number(self.card / "mem_info_vram_used", 2**20), number(self.card / "mem_info_vram_total", 2**20))
+
+    def clients(self):
+        """The program, memory in KiB and busy nanoseconds of everything that has the GPU open."""
+        found = {}
+        for pid in filter(str.isdigit, os.listdir("/proc")):
+            try:
+                files = [f for f in os.scandir(f"/proc/{pid}/fd") if os.readlink(f.path).startswith("/dev/dri/")]
+            except OSError:
+                continue  # It has just ended, or belongs to another user
+            for file in files:
+                facts = dict(re.findall(r"^drm-([\w-]+):\s*(\S+)", read(f"/proc/{pid}/fdinfo/{file.name}"), re.MULTILINE))
+                # A program can have the same one open many times.
+                if facts.get("pdev") == self.address and "client-id" in facts:
+                    memory = facts.get("resident-vram") or facts.get("memory-vram") or "0"
+                    busy = max(int(facts.get(f"engine-{part}", 0)) for part in ("gfx", "compute"))
+                    found[facts["client-id"]] = read(f"/proc/{pid}/comm"), int(memory), busy
+        return found
+
+    def processes(self):
+        """The same as of Nvidia. The usage is since the previous time."""
+        memory, usage = Counter(), Counter()
+        now, clients = time.monotonic(), self.clients()
+        for client, (name, kib, busy) in clients.items():
+            memory[name] += kib / 1024
+            if client in self.last:
+                usage[name] += max(busy - self.last[client], 0) / 1e9 / (now - self.last_time) * 100
+        self.last, self.last_time = {client: busy for client, (_, _, busy) in clients.items()}, now
+        return memory, usage
+
+
+class Gpu(Top):
+    def __init__(self):
+        super().__init__()
+        self.gpu = Nvidia() if shutil.which("nvidia-smi") else Amd()
+        self.name = label(style="title", width=24)
+        self.usage = label(style="big")
+        self.facts = label(style="dim", align=1.0)
+        self.facts.set_justify(Gtk.Justification.RIGHT)
+        self.graph = Graph(1, lines=1)
+        self.memory, self.gauge = label(), Gauge(critical=0.95)
+        self.add(self.name, row(self.usage, self.facts), self.graph, row(label("Memory", "dim"), self.memory),
+                 self.gauge, Gtk.Separator())
+        self.add_list()
+        self.tick()
+
+    def tick(self):
+        name, busy, degrees, mhz, watts, limit, fan, used, total = self.gpu.facts()
+
+        def line(*facts):
+            return "  ".join(text.format(value) for text, value in facts if value is not None)
+
+        self.name.set_text(name)
+        self.usage.set_text("…" if busy is None else f"{busy:.0f}%")
+        power = "{:.0f} W" if limit is None else f"{{:.0f}} of {limit:.0f} W"
+        self.facts.set_text(line(("{:.0f}°", degrees), ("{:.0f} MHz", mhz)) + "\n"
+                            + line(("fan {:.0f}%", fan), (power, watts)))
+        self.graph.push((busy or 0) / 100)
+        if used is not None and total:
+            self.memory.set_text(f"{used / 1024:.1f}G of {total / 1024:.1f}G")
+            self.gauge.set(used / total)
+        self.show_processes()
+
+    def show_processes(self):
+        """Those with the most memory, and how much they use the GPU."""
+        memory, usage = self.gpu.processes()
         top = memory.most_common(len(self.lines))
         for i, (name, value) in enumerate(self.lines):
             process, mib = top[i] if i < len(top) else ("", 0)
             name.set_text(process)
-            busy = f"{usage[process]}%  " if usage[process] else ""
+            busy = f"{usage[process]:.0f}%  " if usage[process] >= 0.5 else ""
             value.set_text(f"{busy}{mib / 1024:.1f}G" if process else "")
 
 

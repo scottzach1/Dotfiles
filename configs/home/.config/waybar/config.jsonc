@@ -275,13 +275,13 @@
         "on-click": "ghostty -e htop"
     },
 
-    // How busy the NVIDIA GPU is, its memory and its temperature. Hidden without one.
+    // How busy the GPU is, its memory and its temperature. Hidden unless it is from NVIDIA or AMD.
     "custom/gpu": {
         "exec": "~/.config/waybar/scripts/gpu.sh",
         "return-type": "json",
         "tooltip": false,
         "restart-interval": 10,
-        "on-click": "ghostty -e watch -n 2 nvidia-smi"
+        "on-click": "~/.config/waybar/scripts/gpu.sh --open"
     },
 
     // The sensor of an AMD CPU. Without a name, Waybar shows the one of the motherboard.

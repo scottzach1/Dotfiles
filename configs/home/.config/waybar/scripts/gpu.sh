@@ -1,10 +1,37 @@
 #!/bin/sh
-# How busy the NVIDIA GPU is for Waybar, its memory and its temperature. The class sets the
-# colour in style.css.
-command -v nvidia-smi >/dev/null || exit 0 # No output hides the module
+# How busy the GPU is for Waybar, its memory and its temperature. The class sets the colour
+# in style.css. NVIDIA needs nvidia-smi. The driver of AMD tells it in /sys.
+#   gpu.sh --open    shows more about it in a terminal
 
-nvidia-smi --id=0 --query-gpu=utilization.gpu,memory.used,memory.total,temperature.gpu \
-	--format=csv,noheader,nounits --loop=2 |
+# The AMD GPU with the most memory, because the one inside a CPU is not the one that matters.
+amd() {
+	for busy in /sys/class/drm/card*/device/gpu_busy_percent; do
+		card=${busy%/*}
+		[ "$(cat "$card/vendor" 2>/dev/null)" = 0x1002 ] && echo "$(cat "$card/mem_info_vram_total") $card"
+	done | sort -rn | head -n 1 | cut -d ' ' -f 2
+}
+
+if [ "$1" = --open ]; then
+	command -v nvidia-smi >/dev/null && exec ghostty -e watch -n 2 nvidia-smi
+	exec ghostty -e nvtop
+fi
+
+if command -v nvidia-smi >/dev/null; then
+	nvidia-smi --id=0 --query-gpu=utilization.gpu,memory.used,memory.total,temperature.gpu \
+		--format=csv,noheader,nounits --loop=2
+else
+	card=$(amd)
+	[ -n "$card" ] || exit 0 # No output hides the module
+	sensor=$(echo "$card"/hwmon/hwmon*/temp1_input)
+	# The same numbers as nvidia-smi, in percent, MiB and degrees
+	while read -r busy <"$card/gpu_busy_percent" &&
+		read -r used <"$card/mem_info_vram_used" && read -r total <"$card/mem_info_vram_total"; do
+		degrees=
+		[ -r "$sensor" ] && read -r degrees <"$sensor"
+		echo "$busy, $((used / 1048576)), $((total / 1048576)), ${degrees:+$((degrees / 1000))}"
+		sleep 2
+	done
+fi |
 	awk -F ', ' '
   $1 !~ /^[0-9]+$/ { exit } # An error
   {
